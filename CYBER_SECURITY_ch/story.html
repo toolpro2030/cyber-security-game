@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القصة التفاعلية - أبطال السايبر 🎬</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="story.css">
+</head>
+<body>
+
+    <!-- Audio Effects -->
+    <audio id="sfx-type" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+    <audio id="sfx-shock" src="https://assets.mixkit.co/active_storage/sfx/2997/2997-preview.mp3"></audio>
+    <audio id="sfx-win" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+    <audio id="sfx-bounce" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+
+    <!-- Main Menu: Select Story -->
+    <div id="main-menu" class="screen active">
+        <h1>مكتبة القصص السيبرانية 📚</h1>
+        <p>اختر البطل لتبدأ مغامراته:</p>
+        
+        <!-- Filters -->
+        <div class="filter-tabs">
+            <button class="filter-btn boys active" onclick="filterStories('boys')">🦸‍♂️ قصص الأولاد (زين)</button>
+            <button class="filter-btn girls" onclick="filterStories('girls')">🦸‍♀️ قصص البنات (سارة)</button>
+        </div>
+
+        <!-- Dynamic Story Grid -->
+        <div class="story-grid" id="story-grid-container">
+            <!-- Injected by story.js -->
+        </div>
+    </div>
+
+    <!-- Cinematic Visual Novel Engine -->
+    <div id="vn-engine" class="screen">
+        <div id="vn-background" style="background-image: url('assets/bg_room.png');"></div>
+        
+        <!-- Characters -->
+        <div class="characters-layer">
+            <div id="char-left" class="char sprite hidden"></div>
+            <div id="char-right" class="char sprite hidden"></div>
+        </div>
+
+        <!-- VFX Overlay (Red flash, etc) -->
+        <div id="vfx-overlay"></div>
+
+        <!-- Dialogue Box -->
+        <div id="dialogue-box">
+            <h2 id="speaker-name">الاسم</h2>
+            <p id="dialogue-text"></p>
+            <div id="click-indicator">اضغط للاستمرار ▼</div>
+            
+            <!-- Choices Container -->
+            <div id="choices-container" class="hidden">
+                <!-- Buttons injected by JS -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- End Screen (Sibling to vn-engine to fix black screen bug) -->
+    <div id="end-screen" class="screen">
+        <h1 id="end-title">النتيجة</h1>
+        <p id="end-msg">رسالة النهاية</p>
+        
+        <!-- Educational Animation Container (For Bad Endings) -->
+        <div id="educational-animation-container" class="hidden">
+            <div class="edu-anim-box">
+                <i id="edu-icon" class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="edu-content">
+                <h3 id="edu-title">العنوان</h3>
+                <ul id="edu-steps">
+                    <!-- injected li -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- Interactive Prize Container (For Good Endings) -->
+        <div id="prize-container" class="hidden">
+            <div id="chest" onclick="openChest()">🎁<br><span style="font-size: 1.5rem;">اضغط لفتح مكافأتك!</span></div>
+            <div id="prize-reward" class="hidden"></div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 20px;">
+            <button onclick="goToTraining()" id="training-btn" class="hidden"><i class="fa-solid fa-tablet-screen-button"></i> انطلق للآيباد للتدريب العملي!</button>
+            <button onclick="goMainMenu()" id="restart-btn"><i class="fa-solid fa-list"></i> العودة للمكتبة</button>
+        </div>
+    </div>
+    
+    <!-- Story PIN Modal -->
+    <div id="pin-modal" class="hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:200; display:flex; justify-content:center; align-items:center;">
+        <div style="background:var(--panel); padding:40px; border-radius:20px; text-align:center; border:3px solid var(--primary); box-shadow:0 0 30px rgba(59,130,246,0.5);">
+            <i class="fa-solid fa-lock" style="font-size:4rem; color:var(--primary); margin-bottom:20px;"></i>
+            <h2 style="margin-bottom:15px;">القصة مغلقة 🔒</h2>
+            <p style="margin-bottom:20px; color:#cbd5e1;">أدخل الرقم السري الذي أعطاه لك المعلم:</p>
+            <input type="number" id="story-pin-input" placeholder="****" style="font-size:2rem; text-align:center; letter-spacing:10px; width:150px; padding:10px; border-radius:10px; border:none; margin-bottom:20px;">
+            <br>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button onclick="verifyStoryPin()" style="background:var(--success); color:white; border:none; padding:15px 30px; font-size:1.2rem; border-radius:10px; cursor:pointer; font-weight:bold;">فتح القصة</button>
+                <button onclick="closePinModal()" style="background:var(--danger); color:white; border:none; padding:15px 30px; font-size:1.2rem; border-radius:10px; cursor:pointer; font-weight:bold;">إلغاء</button>
+            </div>
+            <p id="pin-error" class="hidden" style="color:var(--danger); margin-top:15px; font-weight:bold;">الرقم غير صحيح!</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (v8 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="firebase-init.js"></script>
+    
+    <script src="story.js"></script>
+</body>
+</html>

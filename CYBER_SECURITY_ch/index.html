@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكي أبطال السايبر 💻</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <!-- Audio Effects -->
+    <audio id="sfx-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+    <audio id="sfx-win" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+    <audio id="sfx-error" src="https://assets.mixkit.co/active_storage/sfx/2997/2997-preview.mp3"></audio>
+    <audio id="sfx-notification" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+    <audio id="sfx-unlock" src="https://assets.mixkit.co/active_storage/sfx/2800/2800-preview.mp3"></audio>
+    <audio id="sfx-startup" src="https://assets.mixkit.co/active_storage/sfx/135/135-preview.mp3"></audio>
+
+    <!-- Global App Background -->
+    <div id="global-bg"></div>
+
+    <!-- The Landscape iPad / Tablet Frame -->
+    <div id="tablet-frame">
+        <div class="camera-hole"></div>
+        
+        <!-- Global Notification Banner -->
+        <div id="notification-banner">
+            <i class="fa-solid fa-bell"></i>
+            <span id="notif-text">رسالة جديدة!</span>
+        </div>
+
+        <div class="tablet-screen" id="main-screen-container">
+            
+            <!-- 1. Startup Profile Selection (Dynamic Teams) -->
+            <div id="startup-screen" class="app-screen active">
+                <div class="startup-content">
+                    <h1 class="welcome-text" style="color:white; text-shadow:0 0 10px rgba(0,0,0,0.8);">مرحباً بالأبطال! 🚀</h1>
+                    <p style="font-size:1.2rem; margin-bottom:20px; text-shadow:0 0 10px rgba(0,0,0,0.8);">أدخل بياناتك لتبدأ التدريب</p>
+                    
+                    <input type="text" id="player-name" placeholder="اكتب اسمك هنا..." maxlength="15">
+                    
+                    <h3 style="margin-top:20px; margin-bottom:15px; text-shadow:0 0 10px rgba(0,0,0,0.8);">اختر فريقك:</h3>
+                    <div class="team-selection" id="dynamic-teams-container">
+                        <!-- Injected via JS from localStorage -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Lock Screen -->
+            <div id="lock-screen" class="app-screen">
+                <div class="lock-header">
+                    <i class="fa-solid fa-lock" id="lock-icon"></i>
+                    <h2 style="text-shadow:0 0 10px rgba(0,0,0,0.8);">أدخل رمز المرور</h2>
+                    <div class="dots-container" id="pin-dots">
+                        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+                    </div>
+                </div>
+                <div class="keypad">
+                    <button onclick="pressPin(1)">1</button><button onclick="pressPin(2)">2</button><button onclick="pressPin(3)">3</button>
+                    <button onclick="pressPin(4)">4</button><button onclick="pressPin(5)">5</button><button onclick="pressPin(6)">6</button>
+                    <button onclick="pressPin(7)">7</button><button onclick="pressPin(8)">8</button><button onclick="pressPin(9)">9</button>
+                    <button style="visibility:hidden;">*</button><button onclick="pressPin(0)">0</button><button onclick="pressPin('C')">C</button>
+                </div>
+            </div>
+
+            <!-- 3. Tablet Home Screen -->
+            <div id="home-screen" class="app-screen home-theme">
+                <div class="status-bar">
+                    <span>10:00 ص</span>
+                    <span style="display:flex; gap:15px; align-items:center;">
+                        100% 🔋 📶
+                        <a href="admin.html" target="_blank" style="color:rgba(0,0,0,0.3);"><i class="fa-solid fa-cog"></i></a>
+                    </span>
+                </div>
+                
+                <div class="home-header-area">
+                    <div>
+                        <h1 class="welcome-text" id="greeting-text">مرحباً!</h1>
+                        <p class="subtitle">اختر تطبيقاً للتدريب</p>
+                    </div>
+                    <div class="score-display">
+                        نقاط الفريق: <span id="team-score-display">0</span> 🌟
+                    </div>
+                </div>
+                
+                <div class="apps-grid">
+                    <div class="app-icon" onclick="openApp('phishing')">
+                        <div class="icon-bg" style="background:#3b82f6;"><i class="fa-solid fa-comment-dots"></i></div>
+                        <span>الرسائل</span>
+                    </div>
+                    <div class="app-icon" onclick="openApp('wifi')">
+                        <div class="icon-bg" style="background:#8b5cf6;"><i class="fa-solid fa-wifi"></i></div>
+                        <span>الواي-فاي</span>
+                    </div>
+                    <div class="app-icon" onclick="openApp('privacy')">
+                        <div class="icon-bg" style="background:#ec4899;"><i class="fa-solid fa-camera"></i></div>
+                        <span>الصور</span>
+                    </div>
+                    <div class="app-icon" onclick="openApp('password')">
+                        <div class="icon-bg" style="background:#f59e0b;"><i class="fa-solid fa-key"></i></div>
+                        <span>حسابي</span>
+                    </div>
+                    <div class="app-icon" onclick="openApp('browser')">
+                        <div class="icon-bg" style="background:#10b981;"><i class="fa-solid fa-globe"></i></div>
+                        <span>المتصفح</span>
+                    </div>
+                    <div class="app-icon" onclick="openApp('email')">
+                        <div class="icon-bg" style="background:#ef4444;"><i class="fa-solid fa-envelope"></i></div>
+                        <span>البريد</span>
+                    </div>
+                </div>
+
+                <button class="cert-btn" onclick="openCertificate()">🎓 استلام الشهادة</button>
+            </div>
+
+            <!-- App 1: Dynamic Phishing -->
+            <div id="app-phishing" class="app-screen">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header">
+                    <div class="progress-tracker" id="phishing-tracker"></div>
+                    <span>الرسائل</span>
+                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area">
+                    <div class="chat-container">
+                        <div class="chat-bubble received" id="phish-text" style="font-size:1.5rem; padding:30px;"></div>
+                    </div>
+                    <div class="decision-actions">
+                        <button class="action-btn safe-btn" onclick="submitPhish(false)"><i class="fa-solid fa-shield-halved"></i> رسالة آمنة</button>
+                        <button class="action-btn scam-btn" onclick="submitPhish(true)"><i class="fa-solid fa-bug"></i> هذا احتيال / خطر</button>
+                    </div>
+                </div>
+                <div id="phishing-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- App 2: Dynamic Wi-Fi -->
+            <div id="app-wifi" class="app-screen">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header">
+                    <div class="progress-tracker" id="wifi-tracker"></div>
+                    <span>الواي-فاي</span>
+                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area">
+                    <h2 id="wifi-context" style="margin-bottom:20px; font-size:1.8rem; text-align:center;">اختر الشبكة الآمنة:</h2>
+                    <div class="wifi-list" id="wifi-options"></div>
+                </div>
+                <div id="wifi-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- App 3: Privacy Blur -->
+            <div id="app-privacy" class="app-screen">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header">
+                    <div class="progress-tracker" id="privacy-tracker"></div>
+                    <span>الصور</span>
+                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" style="text-align:center;">
+                    <h2 id="privacy-task-text" style="margin-bottom:10px;">امسح بإصبعك لتشويش المعلومة الحساسة قبل النشر!</h2>
+                    <div class="canvas-wrapper">
+                        <div id="photo-bg" style="background-image: url('assets/kid_photo.png');">
+                            <div class="sensitive-text" id="sensitive-text">مدرسة النور</div>
+                        </div>
+                        <canvas id="blurCanvas" width="350" height="350"></canvas>
+                    </div>
+                    <button class="post-btn" onclick="checkBlur()">نشر الصورة <i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+                <div id="privacy-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- App 4: Password Builder -->
+            <div id="app-password" class="app-screen">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header">
+                    <div class="progress-tracker" id="password-tracker"></div>
+                    <span>حسابي (كلمة المرور)</span>
+                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" style="text-align:center;">
+                    <h2 id="password-task-text" style="margin-bottom:15px;">اصنع باسورداً قوياً بدمج (كلمة + رقم + رمز)</h2>
+                    
+                    <div class="pwd-keyboard" id="pwd-keyboard-container" style="max-width:500px; margin:0 auto 20px;">
+                        <!-- Injected -->
+                    </div>
+                    
+                    <div class="url-bar" id="pwd-box" style="font-size:2rem; min-height:60px; font-weight:bold; letter-spacing:3px;"></div>
+                    
+                    <button class="create-acc-btn" onclick="checkPassword()">حفظ الباسورد</button>
+                </div>
+                <div id="password-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- App 5: Dynamic Browser -->
+            <div id="app-browser" class="app-screen">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header">
+                    <div class="progress-tracker" id="browser-tracker"></div>
+                    <span>المتصفح</span>
+                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" style="text-align:center;">
+                    <div class="url-bar" id="browser-url">🔒 https://example.com</div>
+                    <h2 style="margin:10px 0 30px; font-size:2rem;" id="browser-title">عنوان الصفحة</h2>
+                    
+                    <div id="browser-options" style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap;"></div>
+                </div>
+                <div id="browser-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- App 6: Dynamic Email -->
+            <div id="app-email" class="app-screen">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header">
+                    <div class="progress-tracker" id="email-tracker"></div>
+                    <span>البريد</span>
+                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area">
+                    <div style="max-width:700px; margin:0 auto; width:100%;">
+                        <div class="email-header" style="font-size:1.1rem;">
+                            <strong id="email-sender">من: unknown</strong><br>
+                            <strong id="email-subject">الموضوع: ---</strong>
+                        </div>
+                        <div class="email-body" id="email-body" style="font-size:1.4rem;"></div>
+                    </div>
+                    
+                    <div class="decision-actions">
+                        <button class="action-btn safe-btn" onclick="handleEmail(false)" id="email-btn-reply"><i class="fa-solid fa-reply"></i> قراءة والرد</button>
+                        <button class="action-btn scam-btn" onclick="handleEmail(true)"><i class="fa-solid fa-trash"></i> مسح / إبلاغ</button>
+                    </div>
+                </div>
+                <div id="email-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- Certificate Screen -->
+            <div id="cert-screen" class="app-screen">
+                <div class="app-header">
+                    <div style="margin-right:auto;"></div>
+                    <span>الشهادة</span>
+                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="cert-container" id="print-cert-area">
+                    <div class="cert-border">
+                        <h2>شهادة بطل السايبر 🏆</h2>
+                        <p>تمنح هذه الشهادة للبطل:</p>
+                        <h1 id="cert-name" class="cert-name">أحمد</h1>
+                        <p>لاجتيازه بنجاح تدريبات الأمن السيبراني وإثبات قدرته على حماية نفسه على الإنترنت.</p>
+                        <h3 style="margin-top:20px; color:#1e293b;" id="cert-team-name">فريق: ---</h3>
+                        <div class="cert-stamp">معتمد ✔️</div>
+                    </div>
+                </div>
+                <button class="print-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة الشهادة</button>
+            </div>
+
+        </div>
+        
+        <!-- Left Side Home Button (Since landscape) -->
+        <div class="home-button" onclick="lockDevice()"></div>
+    </div>
+    
+    <!-- Firebase SDK (v8 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="firebase-init.js"></script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
