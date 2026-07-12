@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المعلم - أبطال السايبر 👨‍🏫</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Firebase SDK (v8 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="firebase-init.js"></script>
+    
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --primary: #3b82f6; --success: #10b981; --danger: #ef4444; --warning: #f59e0b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background: var(--bg); color: white; display: flex; flex-direction: column; align-items: center; padding: 30px; }
+        h1 { font-size: 2.5rem; margin-bottom: 20px; text-shadow: 0 0 20px rgba(255,255,255,0.3); }
+        
+        .admin-container { display: flex; gap: 30px; width: 100%; max-width: 1400px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+        
+        /* Panels */
+        .management-panel { background: var(--panel); padding: 30px; border-radius: 20px; width: 100%; max-width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .management-panel h3 { margin-bottom: 15px; color: var(--primary); font-size: 1.5rem; }
+        .management-panel p { margin-bottom:15px; font-size:0.9rem; color:#cbd5e1; }
+        
+        /* Inputs */
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .input-group input { flex: 1; min-width: 150px; padding: 10px; border-radius: 5px; border: none; font-size: 1.1rem; }
+        .input-group button { background: var(--success); color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
+        
+        /* Lists */
+        .list-container { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; padding-right: 5px; }
+        .list-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; border-right: 4px solid var(--primary); }
+        .list-item.girls { border-right-color: #ec4899; }
+        .list-item-info { display: flex; flex-direction: column; gap: 5px; }
+        .list-item-info span { font-weight: bold; font-size: 1.1rem; }
+        .list-item-info small { color: #94a3b8; font-size: 0.9rem; }
+        .list-item button { background: var(--danger); color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; }
+        
+        .pin-badge { background: var(--warning); color: #000; padding: 2px 8px; border-radius: 10px; font-weight: bold; font-size: 0.9rem; }
+        
+        /* Dashboard Section */
+        .dashboard-panel { display: flex; flex-wrap: wrap; gap: 20px; flex: 1; min-width: 300px; justify-content: center; }
+        .team-card { background: var(--panel); padding: 25px; border-radius: 20px; width: 280px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-top: 5px solid var(--primary); }
+        .team-card h2 { font-size: 1.8rem; margin-bottom: 10px; }
+        .score { font-size: 4rem; font-weight: bold; color: #f59e0b; margin-bottom: 10px; text-shadow: 0 0 15px rgba(245, 158, 11, 0.5); }
+        .stats { display: flex; justify-content: space-around; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px; margin-bottom: 15px; }
+        .stat-correct { color: var(--success); font-weight: bold; font-size: 1.2rem; }
+        .stat-wrong { color: var(--danger); font-weight: bold; font-size: 1.2rem; }
+
+        .actions { margin-top: 40px; width: 100%; text-align: center; }
+        .reset-btn { background: var(--danger); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; border-radius: 10px; cursor: pointer; font-weight: bold; }
+        .reset-btn:active, button:active { transform: scale(0.95); }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+    </style>
+</head>
+<body>
+    
+    <h1>🏆 لوحة التحكم: أبطال السايبر 🏆</h1>
+    
+    <div class="admin-container">
+        
+        <!-- Teams Management -->
+        <div class="management-panel">
+            <h3>إدارة الفرق والتابلت 📱</h3>
+            <p>أضف اسم الفريق والرقم السري (PIN) الخاص بتابلت هذا الفريق.</p>
+            <div class="input-group">
+                <input type="text" id="new-team-name" placeholder="اسم الفريق (مثل: الصقور)">
+                <input type="number" id="new-team-pin" placeholder="الرقم السري (مثال: 1234)">
+                <button onclick="addTeam()"><i class="fa-solid fa-plus"></i> إضافة فريق جديد</button>
+            </div>
+            <div class="list-container" id="teams-list-ui">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- Stories Management -->
+        <div class="management-panel">
+            <h3>إدارة القصص (الرقم السري للقصة) 📚</h3>
+            <p>أدخل الرقم السري للقصة التي تريد إتاحتها للطلاب. اتركها فارغة إذا أردت أن تفتح بدون رقم سري.</p>
+            <div class="list-container" id="stories-list-ui">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- Live Dashboard -->
+        <div style="width: 100%; text-align: center; margin-top: 20px;">
+            <h3 style="color: var(--primary); font-size: 2rem; margin-bottom: 20px;">النقاط المباشرة للفرق 🌟</h3>
+            <div class="dashboard-panel" id="dashboard-ui">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <div class="actions">
+        <button class="reset-btn" onclick="resetAllScores()"><i class="fa-solid fa-rotate-right"></i> تصفير جميع النقاط والزيارات (مسابقة جديدة)</button>
+    </div>
+
+    <script>
+        // --- Hardcoded Story List (To display in Admin) ---
+        const storyLibrary = [
+            { id: 'b1', title: 'فخ الجواهر المجانية (أولاد)' },
+            { id: 'b2', title: 'تحدي الكاميرا المجهول (أولاد)' },
+            { id: 'b3', title: 'الفيروس الوهمي (أولاد)' },
+            { id: 'b4', title: 'تحدي التريند الخطير (أولاد)' },
+            { id: 'b5', title: 'المتنمر في جروب المدرسة (أولاد)' },
+            { id: 'b6', title: 'واي فاي المول المفتوح (أولاد)' },
+            { id: 'g1', title: 'الرسالة المدرسية الغامضة (بنات)' },
+            { id: 'g2', title: 'صديقة السناب شات (بنات)' },
+            { id: 'g3', title: 'مسابقة الأيفون الوهمية (بنات)' },
+            { id: 'g4', title: 'صديقة اللعبة الغريبة (بنات)' },
+            { id: 'g5', title: 'الباسوورد السهل (بنات)' },
+            { id: 'g6', title: 'جروب الواتساب المجهول (بنات)' }
+        ];
+
+        // --- State Management ---
+        let teamsConfig = {};
+        let storiesConfig = {};
+        
+        // Listeners for Real-time DB Updates
+        window.onTeamsUpdated = function(data) {
+            const currentCount = Object.keys(teamsConfig).length;
+            teamsConfig = data || {};
+            renderDashboardUI();
+            // Only re-render management UI if team count changes, to avoid losing input focus
+            if (Object.keys(teamsConfig).length !== currentCount) {
+                renderManagementUI();
+            }
+        };
+
+        window.onStoriesUpdated = function(data) {
+            storiesConfig = data || {};
+            // Render it once when loaded
+            if (document.getElementById('stories-list-ui').innerHTML === '') {
+                renderManagementUI();
+            }
+        };
+
+        function saveConfig() {
+            db.ref('cyber_teams_config').set(teamsConfig);
+            db.ref('cyber_stories_config').set(storiesConfig);
+        }
+
+        function addTeam() {
+            const nameInput = document.getElementById('new-team-name');
+            const pinInput = document.getElementById('new-team-pin');
+            const name = nameInput.value.trim();
+            const pin = pinInput.value.trim();
+            
+            if(!name || !pin) {
+                alert("يرجى إدخال اسم الفريق والرقم السري معاً.");
+                return;
+            }
+            
+            const teamId = 'team_' + Date.now();
+            teamsConfig[teamId] = { name: name, pin: pin, score: 0, correct: 0, wrong: 0 };
+            nameInput.value = '';
+            pinInput.value = '';
+            saveConfig();
+        }
+
+        function removeTeam(teamId) {
+            if(confirm("هل أنت متأكد من حذف هذا الفريق بالكامل؟")) {
+                delete teamsConfig[teamId];
+                saveConfig();
+            }
+        }
+        
+        function updateTeamPin(teamId) {
+            const newPin = document.getElementById(`team_pin_${teamId}`).value.trim();
+            if(newPin) {
+                teamsConfig[teamId].pin = newPin;
+                saveConfig();
+                
+                const btn = document.getElementById(`btn_team_pin_${teamId}`);
+                btn.style.backgroundColor = 'var(--success)';
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> تم';
+                setTimeout(() => {
+                    btn.style.backgroundColor = 'var(--primary)';
+                    btn.innerHTML = '<i class="fa-solid fa-pen"></i> تعديل';
+                }, 1000);
+            }
+        }
+
+        function saveStoryPin(storyId) {
+            const input = document.getElementById(`pin_${storyId}`);
+            storiesConfig[storyId].pin = input.value.trim();
+            saveConfig();
+            
+            input.style.backgroundColor = 'var(--success)';
+            setTimeout(() => input.style.backgroundColor = 'white', 500);
+        }
+
+        function resetAllScores() {
+            if(confirm("هل أنت متأكد من تصفير نقاط الفرق وعدد زيارات القصص؟")) {
+                for(const key in teamsConfig) {
+                    teamsConfig[key].score = 0;
+                    teamsConfig[key].correct = 0;
+                    teamsConfig[key].wrong = 0;
+                }
+                for(const key in storiesConfig) {
+                    storiesConfig[key].views = 0;
+                }
+                saveConfig();
+            }
+        }
+
+        function renderManagementUI() {
+            const teamsListUI = document.getElementById('teams-list-ui');
+            const storiesListUI = document.getElementById('stories-list-ui');
+            
+            teamsListUI.innerHTML = '';
+            storiesListUI.innerHTML = '';
+
+            for(const [id, team] of Object.entries(teamsConfig)) {
+                teamsListUI.innerHTML += `
+                    <div class="list-item">
+                        <div class="list-item-info">
+                            <span>${team.name}</span>
+                            <div style="display:flex; gap:5px; margin-top:5px; align-items:center;">
+                                <small>PIN التابلت: </small>
+                                <input type="number" id="team_pin_${id}" value="${team.pin}" style="width:80px; padding:3px; text-align:center; border-radius:5px; border:1px solid #ccc; font-weight:bold;">
+                                <button id="btn_team_pin_${id}" onclick="updateTeamPin('${id}')" style="background:var(--primary); color:white; border:none; padding:4px 8px; border-radius:5px; cursor:pointer; font-size:0.8rem;"><i class="fa-solid fa-pen"></i> تعديل</button>
+                            </div>
+                        </div>
+                        <button onclick="removeTeam('${id}')"><i class="fa-solid fa-trash"></i> حذف</button>
+                    </div>
+                `;
+            }
+
+            storyLibrary.forEach(story => {
+                const sData = storiesConfig[story.id] || { pin: '', views: 0 };
+                const isGirls = story.id.startsWith('g') ? 'girls' : '';
+                storiesListUI.innerHTML += `
+                    <div class="list-item ${isGirls}">
+                        <div class="list-item-info" style="width:100%;">
+                            <span>${story.title}</span>
+                            <small>الزيارات الحالية: <span style="color:var(--success); font-weight:bold;">${sData.views || 0} زيارة</span></small>
+                            <div style="display:flex; gap:5px; margin-top:10px;">
+                                <input type="text" id="pin_${story.id}" value="${sData.pin || ''}" placeholder="بدون باسوورد" style="padding:5px; border-radius:5px; border:none; width:120px; font-weight:bold; text-align:center;" maxlength="6">
+                                <button onclick="saveStoryPin('${story.id}')" style="background:var(--primary); color:white; border:none; border-radius:5px; padding:5px 10px; cursor:pointer;"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderDashboardUI() {
+            const dashUI = document.getElementById('dashboard-ui');
+            dashUI.innerHTML = '';
+
+            for(const [id, team] of Object.entries(teamsConfig)) {
+                dashUI.innerHTML += `
+                    <div class="team-card">
+                        <h2>${team.name}</h2>
+                        <div class="score">${team.score}</div>
+                        <div class="stats">
+                            <span class="stat-correct" title="إجابات صحيحة"><i class="fa-solid fa-check-circle"></i> ${team.correct}</span>
+                            <span class="stat-wrong" title="إجابات خاطئة"><i class="fa-solid fa-times-circle"></i> ${team.wrong}</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Removed setInterval because Firebase onTeamsUpdated handles real-time syncing automatically!
+        
+        // Initial render will happen via Firebase callbacks
+    </script>
+</body>
+</html>
