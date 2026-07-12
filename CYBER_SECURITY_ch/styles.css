@@ -192,6 +192,7 @@ body { background: var(--bg); display: flex; justify-content: center; align-item
 /* ====== DETECTIVE GAME ====== */
 .detective-theme { background: url('assets/detective_bg.png') center/cover; color: white; }
 .detective-theme::before { content:''; position:absolute; top:0;left:0;width:100%;height:100%; background:rgba(0,0,10,0.75); z-index:0; }
+.detective-theme .app-header { position:relative; z-index:10; background:rgba(0,0,0,0.85) !important; border-bottom:1px solid rgba(168,85,247,0.4) !important; }
 .detective-content { z-index:1; align-items:center; }
 .detective-case-file { background:rgba(255,255,240,0.1); border:2px solid rgba(168,85,247,0.5); border-radius:15px; padding:25px; width:90%; max-width:700px; backdrop-filter:blur(10px); position:relative; }
 .case-title { font-size:1.8rem; font-weight:900; color:#c4b5fd; text-align:center; margin-bottom:20px; text-transform:uppercase; letter-spacing:3px; }
@@ -199,9 +200,13 @@ body { background: var(--bg); display: flex; justify-content: center; align-item
 .clue-item { background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.1); border-radius:12px; padding:15px; cursor:pointer; transition:all 0.3s; font-size:1.2rem; text-align:center; }
 .clue-item:hover { background:rgba(168,85,247,0.3); border-color:#a855f7; transform:scale(1.02); }
 .clue-item.danger { border-color:#ef4444; background:rgba(239,68,68,0.2); animation:dangerPulse 0.5s ease; }
+.clue-item.danger::after { content:' ⚠️ خطر!'; color:#ef4444; font-size:0.85rem; display:block; margin-top:5px; }
 .clue-item.safe { border-color:#10b981; background:rgba(16,185,129,0.2); }
+.clue-item.safe::after { content:' ✅ آمن'; color:#10b981; font-size:0.85rem; display:block; margin-top:5px; }
 @keyframes dangerPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
 .case-report { background:rgba(239,68,68,0.1); border:2px solid #ef4444; border-radius:12px; padding:20px; margin-top:15px; font-size:1.1rem; line-height:2; }
+.detective-lesson { background:rgba(251,191,36,0.15); border:2px solid #fbbf24; border-radius:12px; padding:15px; margin-top:10px; font-size:1.1rem; color:#fef3c7; line-height:1.8; display:none; }
+.detective-lesson.show { display:block; animation:popIn 0.4s ease; }
 
 /* ====== SPEED SORT GAME ====== */
 .speedsort-theme { background:linear-gradient(135deg,#1e1b4b,#4c1d95,#5b21b6); color:white; }
@@ -252,16 +257,23 @@ body { background: var(--bg); display: flex; justify-content: center; align-item
 /* ====== SELFIE GAME ====== */
 .selfie-theme { background:linear-gradient(135deg,#fdf2f8,#f5f3ff); }
 .selfie-content { align-items:center; gap:15px; }
-.selfie-title { font-size:1.4rem; color:#be185d; text-align:center; font-weight:bold; }
-.selfie-photo-wrapper { position:relative; width:100%; max-width:500px; border-radius:20px; overflow:hidden; box-shadow:0 15px 30px rgba(0,0,0,0.3); cursor:crosshair; }
+.selfie-title { font-size:1.3rem; color:#be185d; text-align:center; font-weight:bold; padding:0 10px; }
+.selfie-photo-wrapper { position:relative; width:100%; max-width:520px; border-radius:20px; overflow:hidden; box-shadow:0 15px 30px rgba(0,0,0,0.3); cursor:crosshair; border:3px solid #be185d; }
 .selfie-photo-img { width:100%; display:block; }
-.hotspot { position:absolute; width:40px; height:40px; border-radius:50%; border:3px solid #ef4444; background:rgba(239,68,68,0.2); cursor:pointer; animation:hotspotPulse 1.5s infinite; transform:translate(-50%,-50%); transition:all 0.3s; }
-.hotspot.found { background:rgba(239,68,68,0.7); border-color:white; animation:none; }
-.hotspot-badge { position:absolute; top:-30px; left:50%; transform:translateX(-50%); background:#ef4444; color:white; padding:3px 10px; border-radius:10px; font-size:0.9rem; font-weight:bold; white-space:nowrap; opacity:0; transition:opacity 0.3s; }
+/* Hotspots HIDDEN by default - student discovers freely */
+.hotspot { position:absolute; width:50px; height:50px; border-radius:50%; border:none; background:transparent; cursor:pointer; transform:translate(-50%,-50%); transition:all 0.4s; pointer-events:all; }
+.hotspot.found { background:rgba(239,68,68,0.85); border:3px solid white; box-shadow:0 0 15px rgba(239,68,68,0.8); animation:foundPop 0.5s ease; }
+@keyframes foundPop { 0%{transform:translate(-50%,-50%) scale(0);} 70%{transform:translate(-50%,-50%) scale(1.3);} 100%{transform:translate(-50%,-50%) scale(1);} }
+.hotspot-badge { position:absolute; top:-40px; left:50%; transform:translateX(-50%); background:#ef4444; color:white; padding:5px 12px; border-radius:10px; font-size:0.95rem; font-weight:bold; white-space:nowrap; opacity:0; transition:opacity 0.4s; box-shadow:0 3px 10px rgba(0,0,0,0.3); }
 .hotspot.found .hotspot-badge { opacity:1; }
-@keyframes hotspotPulse { 0%,100%{transform:translate(-50%,-50%) scale(1); opacity:1;} 50%{transform:translate(-50%,-50%) scale(1.3); opacity:0.7;} }
-.selfie-found-bar { background:white; border-radius:15px; padding:15px 20px; width:90%; max-width:500px; box-shadow:0 5px 15px rgba(0,0,0,0.1); font-size:1.2rem; font-weight:bold; color:#1e293b; }
-.selfie-progress-bar { height:10px; background:#e2e8f0; border-radius:10px; margin-top:8px; overflow:hidden; }
+/* Click ripple on wrong area */
+.click-ripple { position:absolute; width:60px; height:60px; border-radius:50%; border:3px solid #10b981; background:rgba(16,185,129,0.2); transform:translate(-50%,-50%) scale(0); animation:rippleOut 0.8s ease forwards; pointer-events:none; }
+@keyframes rippleOut { 0%{transform:translate(-50%,-50%) scale(0); opacity:1;} 100%{transform:translate(-50%,-50%) scale(2); opacity:0;} }
+/* Lesson popup */
+.selfie-lesson-popup { position:absolute; bottom:0; left:0; right:0; background:rgba(190,24,93,0.95); color:white; padding:15px; font-size:1.1rem; font-weight:bold; text-align:center; transform:translateY(100%); transition:transform 0.3s; backdrop-filter:blur(5px); }
+.selfie-lesson-popup.show { transform:translateY(0); }
+.selfie-found-bar { background:white; border-radius:15px; padding:12px 20px; width:90%; max-width:520px; box-shadow:0 5px 15px rgba(0,0,0,0.1); font-size:1.1rem; font-weight:bold; color:#1e293b; }
+.selfie-progress-bar { height:12px; background:#e2e8f0; border-radius:10px; margin-top:8px; overflow:hidden; }
 .selfie-progress-fill { height:100%; background:linear-gradient(90deg,#be185d,#7c3aed); border-radius:10px; transition:width 0.5s cubic-bezier(0.175,0.885,0.32,1.275); width:0%; }
 
 /* ====== GOLDEN STAR OVERLAY ====== */

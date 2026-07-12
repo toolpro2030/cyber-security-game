@@ -649,12 +649,12 @@ const detectiveCases = [
         title: "ملف التحقيق #001: الصورة المشبوهة",
         intro: "صادق نشر صورة على الإنترنت. ساعدنا في اكتشاف المعلومات الخطيرة في الصورة!",
         clues: [
-            { text: "🙂 لون قميصه الأزرق", isDanger: false },
-            { text: "🏠 لوحة منزله رقم 15", isDanger: true },
-            { text: "⚽ كرته المفضلة", isDanger: false },
-            { text: "🏫 اسم مدرسته على الحقيبة", isDanger: true },
-            { text: "📅 تاريخ ميلاده في الكادر", isDanger: true },
-            { text: "🌳 الحديقة العامة خلفه", isDanger: false },
+            { text: "🙂 لون قميصه الأزرق", isDanger: false, lesson: "لون الملابس عادةً آمن للنشر، لكن احرص من تفاصيل أخرى!" },
+            { text: "🏠 لوحة منزله رقم 15", isDanger: true, lesson: "⚠️ رقم المنزل يمكن أي شخص من معرفة عنوانك الحقيقي! لا تظهر أرقام المنازل في صورك." },
+            { text: "⚽ كرته المفضلة", isDanger: false, lesson: "الاهتمامات العامة مثل الكرة آمنة للمشاركة مع الأصدقاء." },
+            { text: "🏫 اسم مدرسته على الحقيبة", isDanger: true, lesson: "⚠️ اسم المدرسة يُعرِّف الغرباء بمكانك اليومي وأوقات تحركاتك! غطِّ شعار المدرسة في الصور." },
+            { text: "📅 تاريخ ميلاده في الكادر", isDanger: true, lesson: "⚠️ تاريخ الميلاد معلومة شخصية تُستخدم في سرقة الهوية! لا تكتبه أو تظهره في الصور." },
+            { text: "🌳 الحديقة العامة خلفه", isDanger: false, lesson: "الأماكن العامة المشهورة مقبولة في الصور، لكن تجنب الأماكن الخاصة." },
         ],
         dangerCount: 3
     },
@@ -662,12 +662,38 @@ const detectiveCases = [
         title: "ملف التحقيق #002: البيو المريب",
         intro: "نورا كتبت وصفاً لحسابها. احكم: أي كلمة تكشف معلومة سرية خطيرة؟",
         clues: [
-            { text: "🎨 أحب الرسم والألوان", isDanger: false },
-            { text: "📍 أسكن في شارع الزهراء", isDanger: true },
-            { text: "🐱 لدي قطة اسمها لولو", isDanger: false },
-            { text: "📞 رقمي 012XXXXXXX", isDanger: true },
-            { text: "⭐ أحب الرياضيات", isDanger: false },
-            { text: "🏦 رقم حسابنا البنكي", isDanger: true },
+            { text: "🎨 أحب الرسم والألوان", isDanger: false, lesson: "الهوايات العامة آمنة للمشاركة مع العالم!" },
+            { text: "📍 أسكن في شارع الزهراء", isDanger: true, lesson: "⚠️ ذكر اسم الشارع يكشف مكان سكنك! استخدم اسم المدينة فقط إذا احتجت." },
+            { text: "🐱 لدي قطة اسمها لولو", isDanger: false, lesson: "الحيوانات الأليفة مثالية للمشاركة، هي لا تكشف معلوماتك الشخصية." },
+            { text: "📞 رقمي 012XXXXXXX", isDanger: true, lesson: "⚠️ رقم الهاتف خطر جداً! يتيح لأي شخص الاتصال بك مباشرة أو تتبع موقعك." },
+            { text: "⭐ أحب الرياضيات", isDanger: false, lesson: "المواد الدراسية المفضلة آمنة تماماً للمشاركة." },
+            { text: "🏦 رقم حسابنا البنكي", isDanger: true, lesson: "⚠️ رقم البنك خطر للغاية! لا تشاركه مع أحد أبداً، حتى الأصدقاء." },
+        ],
+        dangerCount: 3
+    },
+    {
+        title: "ملف التحقيق #003: رسالة مجهولة",
+        intro: "وصل لأحمد رسالة من شخص مجهول. ما هي المعلومات التي لا يجب أن يشاركها؟",
+        clues: [
+            { text: "🎮 لعبته المفضلة Minecraft", isDanger: false, lesson: "الألعاب المفضلة آمنة للمشاركة مع الأصدقاء الحقيقيين." },
+            { text: "🔑 كلمة المرور: ahmed2015", isDanger: true, lesson: "⚠️ كلمة المرور سر خاص جداً! لا تشاركها مع أي شخص حتى أفضل صديق!" },
+            { text: "🌈 لونه المفضل الأزرق", isDanger: false, lesson: "الألوان المفضلة معلومة بسيطة آمنة تماماً." },
+            { text: "🏠 عنوانه: مدينة نصر، شارع 9", isDanger: true, lesson: "⚠️ العنوان التفصيلي خطير! يمكن أن يأتيك شخص غريب لمنزلك." },
+            { text: "⚽ فريقه المفضل الأهلي", isDanger: false, lesson: "الفرق الرياضية آمنة للمشاركة، هي لا تكشف أي معلومات خاصة." },
+            { text: "📸 صورته بالبيت بالبيجاما", isDanger: true, lesson: "⚠️ الصور المنزلية قد تكشف شكل بيتك وأشياء ثمينة فيه. لا ترسل صور المنزل لغرباء." },
+        ],
+        dangerCount: 3
+    },
+    {
+        title: "ملف التحقيق #004: قائمة التسوق",
+        intro: "سارة كتبت منشوراً عاماً. ما الذي يجب إزالته قبل النشر؟",
+        clues: [
+            { text: "🍕 تحب أكل البيتزا", isDanger: false, lesson: "الطعام المفضل معلومة عامة لا ضرر منها." },
+            { text: "🆔 رقم بطاقتها الوطنية", isDanger: true, lesson: "⚠️ رقم الهوية الوطنية خطر شديد! يُستخدم في سرقة الهوية والاحتيال المالي." },
+            { text: "🎵 أغنيتها المفضلة", isDanger: false, lesson: "الأغاني المفضلة تعبير عام آمن تماماً للمشاركة." },
+            { text: "🏫 جدولها الدراسي اليومي", isDanger: true, lesson: "⚠️ الجدول اليومي يكشف أوقات وجودك في أماكن محددة، وهو معلومة خطيرة." },
+            { text: "☀️ تحب الطقس الجميل", isDanger: false, lesson: "التعبير عن الطقس المفضل آمن ولا يكشف أي معلومات شخصية." },
+            { text: "📱 كلمة مرور هاتفها 1234", isDanger: true, lesson: "⚠️ كلمة مرور الهاتف خاصة جداً! واستخدام 1234 ضعيف جداً، غيّريه فوراً!" },
         ],
         dangerCount: 3
     }
@@ -675,50 +701,79 @@ const detectiveCases = [
 let detectiveIdx = 0;
 let detectiveFound = 0;
 let detectiveTotal = 0;
+let detectiveMistakes = 0;
 
 function initDetective() {
     detectiveIdx = 0;
+    detectiveMistakes = 0;
     renderDetectiveCase();
 }
 
 function renderDetectiveCase() {
-    const c = detectiveCases[detectiveIdx];
+    const c = detectiveCases[detectiveIdx % detectiveCases.length];
     detectiveFound = 0;
     detectiveTotal = c.dangerCount;
-    let cluesHTML = c.clues.map((cl, i) =>
-        `<div class="clue-item" id="clue-${i}" onclick="checkClue(${i})">${cl.text}</div>`
+    // Shuffle clues
+    const shuffled = [...c.clues].sort(() => Math.random() - 0.5);
+    let cluesHTML = shuffled.map((cl, i) =>
+        `<div class="clue-item" id="clue-${i}" onclick="checkClue(${i})" data-danger="${cl.isDanger}" data-lesson="${encodeURIComponent(cl.lesson)}">${cl.text}</div>`
     ).join('');
+    const caseNum = detectiveIdx + 1;
     document.getElementById('detective-case').innerHTML = `
         <div class="case-title">🔍 ${c.title}</div>
-        <p style="text-align:center; opacity:0.8; margin-bottom:10px; font-size:1.1rem;">${c.intro}</p>
-        <p style="text-align:center; color:#fbbf24; font-weight:bold;">اضغط على المعلومات الخطيرة!</p>
+        <p style="text-align:center; opacity:0.8; margin-bottom:5px; font-size:1rem;">${c.intro}</p>
+        <p style="text-align:center; color:#fbbf24; font-weight:bold; font-size:1.1rem;">🖱️ اضغط على كل معلومة تعتقد أنها <span style="color:#ef4444;">خطيرة</span>!</p>
+        <div style="text-align:center; color:#a78bfa; font-size:0.9rem; margin-bottom:10px;">الهدف: إيجاد ${c.dangerCount} معلومات خطيرة من أصل ${c.clues.length}</div>
         <div class="clue-items">${cluesHTML}</div>
+        <div class="detective-lesson" id="detective-lesson"></div>
         <div class="case-report" id="detective-report" style="display:none;"></div>
     `;
 }
 
 function checkClue(idx) {
-    const c = detectiveCases[detectiveIdx];
     const el = document.getElementById(`clue-${idx}`);
-    if (el.classList.contains('danger') || el.classList.contains('safe')) return;
-    if (c.clues[idx].isDanger) {
+    if (!el || el.classList.contains('danger') || el.classList.contains('safe')) return;
+    const isDanger = el.dataset.danger === 'true';
+    const lesson = decodeURIComponent(el.dataset.lesson);
+    const lessonEl = document.getElementById('detective-lesson');
+    if (isDanger) {
         el.classList.add('danger');
         detectiveFound++;
         playSound('win');
         addScore(true);
+        lessonEl.innerHTML = `✅ <strong>صواب!</strong> ${lesson}`;
+        lessonEl.className = 'detective-lesson show';
+        lessonEl.style.borderColor = '#10b981';
+        lessonEl.style.background = 'rgba(16,185,129,0.15)';
         if (detectiveFound >= detectiveTotal) {
-            showFeedback('detective', `🏆 ممتاز! وجدت كل الأدلة الخطيرة!`, true);
-            document.getElementById('detective-report').style.display = 'block';
-            document.getElementById('detective-report').innerHTML = `<strong>تقرير المحقق:</strong> تم اكتشاف ${detectiveTotal} معلومة خطيرة. أحسنت الصنع يا محقق! 🎖️`;
+            const stars = detectiveMistakes === 0 ? '⭐⭐⭐' : detectiveMistakes <= 2 ? '⭐⭐' : '⭐';
+            setTimeout(() => {
+                document.getElementById('detective-report').style.display = 'block';
+                document.getElementById('detective-report').innerHTML = `
+                    <strong>🎖️ تقرير المحقق:</strong> وجدت كل الأدلة! ${stars}<br>
+                    أخطاء: ${detectiveMistakes} | نقاط مكتسبة: ${detectiveFound * 10}`;
+            }, 500);
             detectiveIdx++;
-            if (detectiveIdx < detectiveCases.length) setTimeout(renderDetectiveCase, 3000);
+            if (detectiveIdx < detectiveCases.length) {
+                setTimeout(renderDetectiveCase, 4000);
+            } else {
+                setTimeout(() => {
+                    showFeedback('detective', '🏆 أكملت كل ملفات التحقيق! أنت محقق رقمي حقيقي!', true);
+                    detectiveIdx = 0;
+                }, 1000);
+            }
         } else {
-            showFeedback('detective', `✅ معلومة خطيرة! تبقى ${detectiveTotal - detectiveFound}`, true);
+            showFeedback('detective', `✅ صحيح! تبقى ${detectiveTotal - detectiveFound}`, true);
         }
     } else {
         el.classList.add('safe');
+        detectiveMistakes++;
         playSound('error');
-        showFeedback('detective', `❌ هذه المعلومة آمنة، ابحث عن الخطيرة!`, false);
+        lessonEl.innerHTML = `💡 <strong>تعلّم:</strong> ${lesson}`;
+        lessonEl.className = 'detective-lesson show';
+        lessonEl.style.borderColor = '#fbbf24';
+        lessonEl.style.background = 'rgba(251,191,36,0.15)';
+        showFeedback('detective', `❌ هذه المعلومة آمنة! اقرأ التعليم أسفله وحاول مرة أخرى`, false);
     }
 }
 
@@ -939,55 +994,138 @@ function handleKarimChoice(idx) {
 }
 
 // ============================
-// 📸 SELFIE PROBLEM GAME
+// 📸 SELFIE PROBLEM GAME - Free Exploration
 // ============================
-const selfieHotspots = [
-    { top: '15%', left: '20%', label: 'رقم المنزل' },
-    { top: '30%', left: '75%', label: 'اسم المدرسة' },
-    { top: '60%', left: '40%', label: 'صورة عائلية' },
-    { top: '80%', left: '60%', label: 'تاريخ الميلاد' },
-    { top: '45%', left: '85%', label: 'رقم الهاتف' },
+const selfieScenarios = [
+    {
+        image: 'assets/selfie_photo.png',
+        title: '🔍 افحص صورة داليا! اضغط في أي مكان تشك أنه يحتوي معلومة خطيرة',
+        hotspots: [
+            { top: 18, left: 22, radius: 12, label: 'رقم المنزل 🏠', lesson: 'رقم المنزل الظاهر في الخلفية يمكن أي غريب من معرفة عنوانك! دائماً تأكد أن الأرقام مغطاة.' },
+            { top: 28, left: 72, radius: 12, label: 'اسم المدرسة 🏫', lesson: 'الملصق الدراسي يكشف اسم مدرستك! الغرباء قد يعرفون أين تقضي يومك.' },
+            { top: 58, left: 38, radius: 12, label: 'صورة عائلية 👨‍👩‍👧', lesson: 'الصور العائلية قد تكشف هويات أفراد عائلتك وتعرضهم للخطر.' },
+            { top: 82, left: 58, radius: 12, label: 'تاريخ الميلاد 🎂', lesson: 'تاريخ الميلاد معلومة شخصية تُستخدم في التحقق من الهوية وسرقتها!' },
+            { top: 42, left: 88, radius: 10, label: 'رقم الهاتف 📞', lesson: 'أي رقم هاتف ظاهر في الصورة قد يُستخدم للتواصل غير المرغوب فيه.' },
+        ]
+    },
+    {
+        image: 'assets/selfie_photo.png',
+        title: '🔍 اكتشف المعلومات الخطيرة في صورة غرفة زيد!',
+        hotspots: [
+            { top: 20, left: 30, radius: 12, label: 'جدول المواعيد 📅', lesson: 'جدولك اليومي يكشف أوقات تحركاتك ومتى تكون وحيداً!' },
+            { top: 35, left: 68, radius: 12, label: 'شاشة فيها باسورد 🔐', lesson: 'لا تلتقط صوراً وشاشتك مفتوحة! كلمات المرور يجب أن تبقى سرية.' },
+            { top: 65, left: 45, radius: 12, label: 'وثيقة شخصية 🪪', lesson: 'الوثائق الرسمية كالهوية أو جواز السفر لا يُصوَّر عليها أبداً!' },
+            { top: 78, left: 25, radius: 12, label: 'مفتاح المنزل 🗝️', lesson: 'صورة المفتاح تُمكّن من صنع نسخة منه! هذا خطر أمني حقيقي.' },
+            { top: 50, left: 82, radius: 10, label: 'عنوان على رسالة 📬', lesson: 'أي مظروف أو رسالة تظهر في الخلفية قد تكشف عنوانك الكامل.' },
+        ]
+    }
 ];
 let selfieFound = 0;
+let selfieScenarioIdx = 0;
+let selfieHotspotsFound = [];
 
 function initSelfie() {
     selfieFound = 0;
+    selfieScenarioIdx = 0;
+    loadSelfieScenario();
+}
+
+function loadSelfieScenario() {
+    const sc = selfieScenarios[selfieScenarioIdx % selfieScenarios.length];
+    selfieHotspotsFound = sc.hotspots.map(() => false);
+    selfieFound = 0;
     document.getElementById('selfie-found-count').textContent = '0';
-    document.getElementById('selfie-total').textContent = selfieHotspots.length;
+    document.getElementById('selfie-total').textContent = sc.hotspots.length;
     document.getElementById('selfie-progress-fill').style.width = '0%';
+    document.querySelector('.selfie-title').textContent = sc.title;
+    document.getElementById('selfie-photo-img').src = sc.image;
+
     const wrapper = document.getElementById('selfie-photo-wrapper');
-    // Remove old hotspots
-    wrapper.querySelectorAll('.hotspot').forEach(h => h.remove());
-    // Add hotspots
-    selfieHotspots.forEach((hs, i) => {
+    // Remove old hotspots, lesson popup, ripples
+    wrapper.querySelectorAll('.hotspot, .selfie-lesson-popup, .click-ripple').forEach(el => el.remove());
+
+    // Add INVISIBLE hotspots (student discovers by clicking)
+    sc.hotspots.forEach((hs, i) => {
         const el = document.createElement('div');
         el.className = 'hotspot';
         el.id = `hs-${i}`;
-        el.style.top = hs.top;
-        el.style.left = hs.left;
+        el.style.top = hs.top + '%';
+        el.style.left = hs.left + '%';
         el.innerHTML = `<div class="hotspot-badge">${hs.label}</div>`;
-        el.onclick = () => foundHotspot(i, el);
+        // NO click handler on hotspot - handled by wrapper click
         wrapper.appendChild(el);
     });
+
+    // Add lesson popup element
+    const popup = document.createElement('div');
+    popup.className = 'selfie-lesson-popup';
+    popup.id = 'selfie-lesson-popup';
+    wrapper.appendChild(popup);
+
+    // Wrapper click = free exploration
+    wrapper.onclick = (e) => handleSelfieClick(e, sc);
 }
 
-function foundHotspot(idx, el) {
-    if (el.classList.contains('found')) return;
-    el.classList.add('found');
-    selfieFound++;
-    playSound('win');
-    document.getElementById('selfie-found-count').textContent = selfieFound;
-    const pct = (selfieFound / selfieHotspots.length) * 100;
-    document.getElementById('selfie-progress-fill').style.width = pct + '%';
-    addScore(true);
-    if (selfieFound >= selfieHotspots.length) {
-        showFeedback('selfie', '🎉 ممتاز! وجدت كل المعلومات الخطيرة في الصورة!', true);
-        setTimeout(() => {
-            document.querySelector('.selfie-title').textContent = '✅ قبل نشر أي صورة، تأكد أنها لا تحتوي على معلومات خاصة!';
-        }, 2500);
-    } else {
-        showFeedback('selfie', `🔍 وجدت: ${selfieHotspots[idx].label}! تبقى ${selfieHotspots.length - selfieFound}`, true);
+function handleSelfieClick(e, sc) {
+    const wrapper = document.getElementById('selfie-photo-wrapper');
+    const rect = wrapper.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+
+    // Show click ripple
+    const ripple = document.createElement('div');
+    ripple.className = 'click-ripple';
+    ripple.style.left = xPct + '%';
+    ripple.style.top = yPct + '%';
+    wrapper.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 900);
+
+    // Check if near any undiscovered hotspot
+    let found = false;
+    sc.hotspots.forEach((hs, i) => {
+        if (selfieHotspotsFound[i]) return;
+        const dist = Math.sqrt(Math.pow(xPct - hs.left, 2) + Math.pow(yPct - hs.top, 2));
+        if (dist < hs.radius) {
+            found = true;
+            selfieHotspotsFound[i] = true;
+            selfieFound++;
+            const hsEl = document.getElementById(`hs-${i}`);
+            hsEl.classList.add('found');
+            playSound('win');
+            addScore(true);
+            // Show lesson popup
+            showSelfieLesson(hs.label, hs.lesson, true);
+            document.getElementById('selfie-found-count').textContent = selfieFound;
+            const pct = (selfieFound / sc.hotspots.length) * 100;
+            document.getElementById('selfie-progress-fill').style.width = pct + '%';
+            if (selfieFound >= sc.hotspots.length) {
+                setTimeout(() => {
+                    if (selfieScenarioIdx + 1 < selfieScenarios.length) {
+                        showSelfieLesson('✅ ممتاز!', 'وجدت كل المعلومات الخطيرة! سيتم الانتقال للصورة التالية...', true);
+                        selfieScenarioIdx++;
+                        setTimeout(loadSelfieScenario, 3000);
+                    } else {
+                        showSelfieLesson('🏆 بطل!', 'أنهيت جميع الصور! أنت الآن خبير في اكتشاف المعلومات الخطيرة في الصور!', true);
+                        setTimeout(goHome, 4000);
+                    }
+                }, 1000);
+            }
+        }
+    });
+
+    if (!found) {
+        showSelfieLesson('🔍 استمر في البحث', 'لا توجد معلومة خطيرة هنا. تفحص الزوايا والتفاصيل في الخلفية بعناية!', false);
     }
+}
+
+function showSelfieLesson(title, text, isSuccess) {
+    const popup = document.getElementById('selfie-lesson-popup');
+    if (!popup) return;
+    popup.innerHTML = `<strong>${title}:</strong> ${text}`;
+    popup.style.background = isSuccess ? 'rgba(16,185,129,0.95)' : 'rgba(100,116,139,0.95)';
+    popup.classList.add('show');
+    clearTimeout(window._selfiePopupTimer);
+    window._selfiePopupTimer = setTimeout(() => popup.classList.remove('show'), 3500);
 }
 
 // ============================
