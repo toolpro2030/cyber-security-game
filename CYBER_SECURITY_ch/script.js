@@ -630,11 +630,401 @@ const originalOpenApp = openApp;
 openApp = function(appId) {
     originalOpenApp(appId);
     if (appId === 'day1') {
-        day1Index = 0;
-        day1SortingIndex = 0;
-        shieldParts = 0;
+        day1Index = 0; day1SortingIndex = 0; shieldParts = 0;
         document.getElementById('data-shield-img').className = 'dimmed-shield';
-        updateShieldDisplay();
-        renderDay1Scenario();
+        updateShieldDisplay(); renderDay1Scenario();
     }
+    if (appId === 'detective') initDetective();
+    if (appId === 'speedsort') initSpeedSort();
+    if (appId === 'identity') initIdentity();
+    if (appId === 'karim') initKarim();
+    if (appId === 'selfie') initSelfie();
 };
+
+// ============================
+// 🔍 DETECTIVE FOOTPRINT GAME
+// ============================
+const detectiveCases = [
+    {
+        title: "ملف التحقيق #001: الصورة المشبوهة",
+        intro: "صادق نشر صورة على الإنترنت. ساعدنا في اكتشاف المعلومات الخطيرة في الصورة!",
+        clues: [
+            { text: "🙂 لون قميصه الأزرق", isDanger: false },
+            { text: "🏠 لوحة منزله رقم 15", isDanger: true },
+            { text: "⚽ كرته المفضلة", isDanger: false },
+            { text: "🏫 اسم مدرسته على الحقيبة", isDanger: true },
+            { text: "📅 تاريخ ميلاده في الكادر", isDanger: true },
+            { text: "🌳 الحديقة العامة خلفه", isDanger: false },
+        ],
+        dangerCount: 3
+    },
+    {
+        title: "ملف التحقيق #002: البيو المريب",
+        intro: "نورا كتبت وصفاً لحسابها. احكم: أي كلمة تكشف معلومة سرية خطيرة؟",
+        clues: [
+            { text: "🎨 أحب الرسم والألوان", isDanger: false },
+            { text: "📍 أسكن في شارع الزهراء", isDanger: true },
+            { text: "🐱 لدي قطة اسمها لولو", isDanger: false },
+            { text: "📞 رقمي 012XXXXXXX", isDanger: true },
+            { text: "⭐ أحب الرياضيات", isDanger: false },
+            { text: "🏦 رقم حسابنا البنكي", isDanger: true },
+        ],
+        dangerCount: 3
+    }
+];
+let detectiveIdx = 0;
+let detectiveFound = 0;
+let detectiveTotal = 0;
+
+function initDetective() {
+    detectiveIdx = 0;
+    renderDetectiveCase();
+}
+
+function renderDetectiveCase() {
+    const c = detectiveCases[detectiveIdx];
+    detectiveFound = 0;
+    detectiveTotal = c.dangerCount;
+    let cluesHTML = c.clues.map((cl, i) =>
+        `<div class="clue-item" id="clue-${i}" onclick="checkClue(${i})">${cl.text}</div>`
+    ).join('');
+    document.getElementById('detective-case').innerHTML = `
+        <div class="case-title">🔍 ${c.title}</div>
+        <p style="text-align:center; opacity:0.8; margin-bottom:10px; font-size:1.1rem;">${c.intro}</p>
+        <p style="text-align:center; color:#fbbf24; font-weight:bold;">اضغط على المعلومات الخطيرة!</p>
+        <div class="clue-items">${cluesHTML}</div>
+        <div class="case-report" id="detective-report" style="display:none;"></div>
+    `;
+}
+
+function checkClue(idx) {
+    const c = detectiveCases[detectiveIdx];
+    const el = document.getElementById(`clue-${idx}`);
+    if (el.classList.contains('danger') || el.classList.contains('safe')) return;
+    if (c.clues[idx].isDanger) {
+        el.classList.add('danger');
+        detectiveFound++;
+        playSound('win');
+        addScore(true);
+        if (detectiveFound >= detectiveTotal) {
+            showFeedback('detective', `🏆 ممتاز! وجدت كل الأدلة الخطيرة!`, true);
+            document.getElementById('detective-report').style.display = 'block';
+            document.getElementById('detective-report').innerHTML = `<strong>تقرير المحقق:</strong> تم اكتشاف ${detectiveTotal} معلومة خطيرة. أحسنت الصنع يا محقق! 🎖️`;
+            detectiveIdx++;
+            if (detectiveIdx < detectiveCases.length) setTimeout(renderDetectiveCase, 3000);
+        } else {
+            showFeedback('detective', `✅ معلومة خطيرة! تبقى ${detectiveTotal - detectiveFound}`, true);
+        }
+    } else {
+        el.classList.add('safe');
+        playSound('error');
+        showFeedback('detective', `❌ هذه المعلومة آمنة، ابحث عن الخطيرة!`, false);
+    }
+}
+
+// ============================
+// ⏳ SPEED SORT GAME
+// ============================
+const speedSortCards = [
+    { text: 'لوني المفضل 🎨', isPublic: true },
+    { text: 'عنوان منزلي 🏠', isPublic: false },
+    { text: 'اسم مدرستي 🏫', isPublic: false },
+    { text: 'رياضتي المفضلة ⚽', isPublic: true },
+    { text: 'رقم هاتفي 📞', isPublic: false },
+    { text: 'كلمة المرور 🔑', isPublic: false },
+    { text: 'هوايتي 🎮', isPublic: true },
+    { text: 'تاريخ ميلادي 🎂', isPublic: false },
+    { text: 'طعامي المفضل 🍕', isPublic: true },
+    { text: 'رقم بطاقتي 💳', isPublic: false },
+];
+let speedIdx = 0;
+let speedScore = 0;
+let speedCombo = 0;
+let speedTimer = null;
+let speedSeconds = 30;
+
+function initSpeedSort() {
+    speedIdx = Math.floor(Math.random() * speedSortCards.length);
+    speedScore = 0; speedCombo = 0; speedSeconds = 30;
+    clearInterval(speedTimer);
+    document.getElementById('combo-text').textContent = 'x1';
+    document.getElementById('timer-display').textContent = '30';
+    document.getElementById('sand-top').style.height = '50%';
+    document.getElementById('sand-bottom').style.height = '5px';
+    renderSpeedCard();
+    speedTimer = setInterval(speedTick, 1000);
+}
+
+function speedTick() {
+    speedSeconds--;
+    document.getElementById('timer-display').textContent = speedSeconds;
+    const pct = (speedSeconds / 30) * 50;
+    document.getElementById('sand-top').style.height = pct + '%';
+    document.getElementById('sand-bottom').style.height = (50 - pct) + 'px';
+    if (speedSeconds <= 0) {
+        clearInterval(speedTimer);
+        endSpeedSort();
+    }
+}
+
+function renderSpeedCard() {
+    const card = speedSortCards[speedIdx % speedSortCards.length];
+    const el = document.getElementById('falling-card');
+    el.style.animation = 'none'; el.offsetHeight;
+    el.style.animation = '';
+    el.textContent = card.text;
+}
+
+function handleSpeedSort(isPublicAnswer) {
+    const card = speedSortCards[speedIdx % speedSortCards.length];
+    if (isPublicAnswer === card.isPublic) {
+        speedCombo++;
+        speedScore += speedCombo;
+        playSound('win');
+        const mult = Math.min(speedCombo, 4);
+        document.getElementById('combo-text').textContent = `x${mult}`;
+        document.getElementById('combo-text').style.color = ['#fbbf24','#f59e0b','#f97316','#ef4444'][mult-1];
+        showFeedback('speedsort', `✅ صحيح! +${speedCombo} نقطة`, true);
+    } else {
+        speedCombo = 0;
+        playSound('error');
+        document.getElementById('combo-text').textContent = 'x1';
+        document.getElementById('combo-text').style.color = '#fbbf24';
+        showFeedback('speedsort', `❌ خطأ!`, false);
+    }
+    speedIdx++;
+    renderSpeedCard();
+}
+
+function endSpeedSort() {
+    document.getElementById('falling-card-area').innerHTML = `
+        <div class="speedsort-result">
+            <h2>⏰ انتهى الوقت!</h2>
+            <p>مجموع نقاطك: <strong style="color:#fbbf24;">${speedScore}</strong></p>
+            <button class="play-again-btn" onclick="initSpeedSort()">🔄 العب مرة أخرى</button>
+        </div>`;
+    // Report to Firebase
+    if (currentUser && currentUser.teamId) {
+        const teamData = teamsConfig[currentUser.teamId];
+        teamData.score = (teamData.score || 0) + speedScore;
+        db.ref('cyber_teams_config/' + currentUser.teamId).set(teamData);
+    }
+}
+
+// ============================
+// 🏗️ IDENTITY BUILDER
+// ============================
+const identityData = { nickname: null, avatar: null, interest1: null, interest2: null };
+const identitySteps = [
+    { key: 'nickname', label: '📛 اختر اسمك المستعار (لا تستخدم اسمك الحقيقي!)', opts: ['بطل السايبر', 'نجم الأمان', 'صقر الرقمي', 'قمر الإنترنت'] },
+    { key: 'avatar', label: '🎭 اختر صورتك الرمزية', opts: ['🦸', '🤖', '🦊', '🐉', '🦋', '⚡'] },
+    { key: 'interest1', label: '🎯 هوايتك الأولى', opts: ['القراءة 📚', 'الرسم 🎨', 'الرياضة ⚽', 'الموسيقى 🎵'] },
+    { key: 'interest2', label: '⭐ هوايتك الثانية', opts: ['الطبخ 🍳', 'البرمجة 💻', 'السفر ✈️', 'الألعاب 🎮'] },
+];
+let identityStepIdx = 0;
+
+function initIdentity() {
+    identityStepIdx = 0;
+    Object.keys(identityData).forEach(k => identityData[k] = null);
+    renderIdentityStep();
+}
+
+function renderIdentityStep() {
+    const container = document.getElementById('identity-builder-steps');
+    container.innerHTML = '';
+    identitySteps.forEach((step, si) => {
+        const stepEl = document.createElement('div');
+        stepEl.className = 'identity-step';
+        const optsHTML = step.opts.map(o =>
+            `<div class="identity-option ${identityData[step.key]===o?'selected':''}" onclick="selectIdentityOption('${step.key}','${o}',this)">${o}</div>`
+        ).join('');
+        stepEl.innerHTML = `<h3>${step.label}</h3><div class="identity-options">${optsHTML}</div>`;
+        container.appendChild(stepEl);
+    });
+    const allDone = Object.values(identityData).every(v => v !== null);
+    if (allDone) {
+        container.innerHTML += `<button class="identity-complete-btn" onclick="completeIdentity()">✅ احفظ هويتي الآمنة!</button>`;
+    }
+}
+
+function selectIdentityOption(key, val, el) {
+    identityData[key] = val;
+    el.closest('.identity-options').querySelectorAll('.identity-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    // Update live preview
+    if (key === 'nickname') document.getElementById('id-name-display').textContent = val;
+    if (key === 'avatar') document.getElementById('id-avatar-circle').textContent = val;
+    if (key === 'interest1' || key === 'interest2') {
+        const i1 = identityData.interest1 || '...';
+        const i2 = identityData.interest2 || '...';
+        document.getElementById('id-interests-display').textContent = `${i1} | ${i2}`;
+    }
+    renderIdentityStep();
+}
+
+function completeIdentity() {
+    playSound('win');
+    showFeedback('identity', `🎉 تم! هويتك الآمنة: "${identityData.nickname}" جاهزة!`, true);
+    addScore(true);
+    // Animate card
+    document.getElementById('identity-card-preview').style.transform = 'scale(1.1) rotate(2deg)';
+    setTimeout(() => {
+        document.getElementById('identity-card-preview').style.transform = 'scale(1) rotate(0deg)';
+    }, 500);
+}
+
+// ============================
+// 📱 KARIM STORY
+// ============================
+const karimScenes = [
+    { char: 'assets/karim_character.png', text: 'مرحباً! أنا كريم. أحب ألعاب الفيديو جداً! اليوم أثناء اللعب وجدت طلب صداقة من شخص لا أعرفه يقول إنه "SuperGamer123"', options: [
+        { text: 'أقبل الطلب فوراً! 🎮', isCorrect: false, msg: 'خطأ! لا تقبل طلبات الغرباء.', villain: true },
+        { text: 'أتجاهل الطلب 🛑', isCorrect: true, msg: 'ممتاز! تجاهل طلبات الغرباء قرار حكيم.' }
+    ]},
+    { char: 'assets/karim_character.png', text: 'الغريب أرسل لي رسالة: "أنا أفضل لاعب في المنطقة، أخبرني في أي حي تسكن لنلعب معاً؟"', options: [
+        { text: 'أخبره بالحي 📍', isCorrect: false, msg: 'خطر! لا تخبر الغرباء بعنوانك أبداً.', villain: true },
+        { text: 'أرفض وأبلغ والدي 👨‍👧', isCorrect: true, msg: 'بطل! البالغون الموثوقون هم أفضل سلاح.' }
+    ]},
+    { char: 'assets/karim_character.png', text: 'الغريب يقول: "أعطني كلمة مرور حسابك وسأعطيك أقوى شخصية في اللعبة!"', options: [
+        { text: 'أعطيه الباسورد 🔑', isCorrect: false, msg: 'خطر شديد! لا تشارك كلمة مرورك أبداً!', villain: true },
+        { text: 'أرفض وأحذف المحادثة 🗑️', isCorrect: true, msg: 'ممتاز! وأبلّغ والديك فوراً!' }
+    ]},
+    { char: 'assets/karim_character.png', text: '🏆 لقد حمى كريم نفسه! تعلمنا أن: لا نقبل طلبات الغرباء، ولا نشارك عنواننا أو كلمة مرورنا. نطلب المساعدة دائماً!', options: [
+        { text: '✅ أنا بطل مثل كريم!', isCorrect: true, msg: 'تهانينا! أنت محقق رقمي حقيقي! 🛡️' }
+    ]}
+];
+let karimIdx = 0;
+
+function initKarim() {
+    karimIdx = 0;
+    renderKarimScene();
+}
+
+function renderKarimScene() {
+    if (karimIdx >= karimScenes.length) {
+        document.getElementById('karim-scene-container').innerHTML = `<h2 style="text-align:center;color:var(--success);font-size:2rem;">🎉 أنهيت قصة كريم بنجاح!</h2>`;
+        setTimeout(goHome, 3000);
+        return;
+    }
+    const sc = karimScenes[karimIdx];
+    const optsHTML = sc.options.map((o, i) =>
+        `<button class="opt-btn" onclick="handleKarimChoice(${i})">${o.text}</button>`
+    ).join('');
+    document.getElementById('karim-scene-container').innerHTML = `
+        <div class="character-dialog">
+            <img src="${sc.char}" class="character-avatar">
+            <div class="dialog-bubble">${sc.text}</div>
+        </div>
+        <div class="dialog-options" style="margin-top:15px;">${optsHTML}</div>
+    `;
+    document.getElementById('villain-overlay').classList.remove('show-villain');
+}
+
+function handleKarimChoice(idx) {
+    const sc = karimScenes[karimIdx];
+    const opt = sc.options[idx];
+    if (opt.isCorrect) {
+        showFeedback('karim', opt.msg, true);
+        addScore(true);
+        karimIdx++;
+        setTimeout(renderKarimScene, 2500);
+    } else {
+        showFeedback('karim', opt.msg, false);
+        if (opt.villain) {
+            document.getElementById('villain-overlay').classList.add('show-villain');
+            setTimeout(() => document.getElementById('villain-overlay').classList.remove('show-villain'), 2000);
+        }
+        playSound('error');
+    }
+}
+
+// ============================
+// 📸 SELFIE PROBLEM GAME
+// ============================
+const selfieHotspots = [
+    { top: '15%', left: '20%', label: 'رقم المنزل' },
+    { top: '30%', left: '75%', label: 'اسم المدرسة' },
+    { top: '60%', left: '40%', label: 'صورة عائلية' },
+    { top: '80%', left: '60%', label: 'تاريخ الميلاد' },
+    { top: '45%', left: '85%', label: 'رقم الهاتف' },
+];
+let selfieFound = 0;
+
+function initSelfie() {
+    selfieFound = 0;
+    document.getElementById('selfie-found-count').textContent = '0';
+    document.getElementById('selfie-total').textContent = selfieHotspots.length;
+    document.getElementById('selfie-progress-fill').style.width = '0%';
+    const wrapper = document.getElementById('selfie-photo-wrapper');
+    // Remove old hotspots
+    wrapper.querySelectorAll('.hotspot').forEach(h => h.remove());
+    // Add hotspots
+    selfieHotspots.forEach((hs, i) => {
+        const el = document.createElement('div');
+        el.className = 'hotspot';
+        el.id = `hs-${i}`;
+        el.style.top = hs.top;
+        el.style.left = hs.left;
+        el.innerHTML = `<div class="hotspot-badge">${hs.label}</div>`;
+        el.onclick = () => foundHotspot(i, el);
+        wrapper.appendChild(el);
+    });
+}
+
+function foundHotspot(idx, el) {
+    if (el.classList.contains('found')) return;
+    el.classList.add('found');
+    selfieFound++;
+    playSound('win');
+    document.getElementById('selfie-found-count').textContent = selfieFound;
+    const pct = (selfieFound / selfieHotspots.length) * 100;
+    document.getElementById('selfie-progress-fill').style.width = pct + '%';
+    addScore(true);
+    if (selfieFound >= selfieHotspots.length) {
+        showFeedback('selfie', '🎉 ممتاز! وجدت كل المعلومات الخطيرة في الصورة!', true);
+        setTimeout(() => {
+            document.querySelector('.selfie-title').textContent = '✅ قبل نشر أي صورة، تأكد أنها لا تحتوي على معلومات خاصة!';
+        }, 2500);
+    } else {
+        showFeedback('selfie', `🔍 وجدت: ${selfieHotspots[idx].label}! تبقى ${selfieHotspots.length - selfieFound}`, true);
+    }
+}
+
+// ============================
+// ⭐ GOLDEN STAR (from Admin)
+// ============================
+function showGoldenStar(message) {
+    const overlay = document.getElementById('golden-star-overlay');
+    document.getElementById('star-message').textContent = message || '⭐ نجمة التقدير!';
+    overlay.classList.add('show');
+    playSound('win');
+    setTimeout(() => overlay.classList.remove('show'), 3000);
+}
+
+// Listen for star events from Firebase
+if (typeof db !== 'undefined') {
+    db.ref('star_events').on('value', snap => {
+        const data = snap.val();
+        if (!data) return;
+        if (currentUser && (data.teamId === currentUser.teamId || data.teamId === 'all')) {
+            if (data.timestamp && Date.now() - data.timestamp < 5000) {
+                showGoldenStar(data.message || '⭐ نجمة التقدير!');
+            }
+        }
+    });
+
+    // Listen for Live Poll events
+    db.ref('live_poll').on('value', snap => {
+        const poll = snap.val();
+        if (!poll || !poll.active) return;
+        if (Date.now() - poll.timestamp < 10000) showPollOnTablet(poll);
+    });
+}
+
+// Live Poll on Tablet
+function showPollOnTablet(poll) {
+    const banner = document.getElementById('notification-banner');
+    document.getElementById('notif-text').textContent = `📊 سؤال المعلم: ${poll.question}`;
+    banner.classList.add('show');
+    setTimeout(() => banner.classList.remove('show'), 8000);
+}
