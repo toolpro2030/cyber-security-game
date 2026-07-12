@@ -257,6 +257,10 @@
             dashUI.innerHTML = '';
 
             for(const [id, team] of Object.entries(teamsConfig)) {
+                const shieldHTML = team.shieldComplete ? 
+                    `<div style="margin-top:10px; color:#3b82f6; font-weight:bold; font-size:1.2rem; text-shadow:0 0 10px #3b82f6;"><i class="fa-solid fa-shield-halved"></i> اكتمل درع اليوم الأول!</div>` : 
+                    `<div style="margin-top:10px; color:#94a3b8;"><i class="fa-solid fa-shield-halved"></i> جاري تجميع الدرع...</div>`;
+
                 dashUI.innerHTML += `
                     <div class="team-card">
                         <h2>${team.name}</h2>
@@ -265,6 +269,7 @@
                             <span class="stat-correct" title="إجابات صحيحة"><i class="fa-solid fa-check-circle"></i> ${team.correct}</span>
                             <span class="stat-wrong" title="إجابات خاطئة"><i class="fa-solid fa-times-circle"></i> ${team.wrong}</span>
                         </div>
+                        ${shieldHTML}
                     </div>
                 `;
             }

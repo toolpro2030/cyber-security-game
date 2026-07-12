@@ -440,3 +440,201 @@ function checkPassword() {
         showFeedback('password', `الباسورد ضعيف! ينقصك: ${missing.join(' و ')} (-5 نقاط)`, false);
     }
 }
+
+// --- Day 1 Academy (Premium Interactive Scenarios) ---
+const day1Scenarios = [
+    {
+        type: 'dialog',
+        character: 'assets/eman_character.png',
+        text: 'مرحباً! أنا إيمان عمري 10 سنوات. استيقظت للتو وفحصت التابلت الخاص بي. هل تعلم ما هي الأجهزة التي تستخدمها للاتصال بالإنترنت؟',
+        options: [
+            { text: 'التابلت والهاتف 📱', isCorrect: true, msg: 'صحيح! الأجهزة الذكية توصلنا بالإنترنت.' },
+            { text: 'الورقة والقلم 📝', isCorrect: false, msg: 'خطأ! الورقة لا تتصل بالإنترنت.', penalty: true }
+        ],
+        shieldUpdate: 0
+    },
+    {
+        type: 'dialog',
+        character: 'assets/eman_character.png',
+        text: 'لقد التقطت صورة جميلة لكلبي "لوكي". أريد نشرها على الإنترنت. هل كل المعلومات آمنة للمشاركة؟',
+        options: [
+            { text: 'نعم، أنشر أي شيء! 🌍', isCorrect: false, msg: 'احذر! بعض المعلومات خاصة جداً.', penalty: true },
+            { text: 'لا، بعض المعلومات خاصة 🔒', isCorrect: true, msg: 'ممتاز! دعنا نصنف المعلومات معاً.' }
+        ],
+        shieldUpdate: 1 // Unlocks piece 1
+    },
+    {
+        type: 'sorting',
+        cards: [
+            { text: 'لوني المفضل 🎨', isPublic: true },
+            { text: 'عنوان منزلي 🏠', isPublic: false },
+            { text: 'اسم مدرستي 🏫', isPublic: false },
+            { text: 'كلمة مروري 🔑', isPublic: false }
+        ]
+    },
+    {
+        type: 'dialog',
+        character: 'assets/eman_sad.png',
+        text: 'أوه لا! وصلتني رسالة غريبة تطلب مني عنوان منزلي لربح جائزة. ماذا يجب أن أفعل؟',
+        options: [
+            { text: 'أعطيهم العنوان 🏠', isCorrect: false, msg: 'خطأ خطير! لا تشارك عنوانك أبداً مع الغرباء.', penalty: true },
+            { text: 'لا أشاركها أبداً 🛑', isCorrect: true, msg: 'بطل! المعلومات الشخصية يجب أن تبقى خاصة.' }
+        ],
+        shieldUpdate: 2
+    },
+    {
+        type: 'dialog',
+        character: 'assets/eman_sad.png',
+        text: 'الرسالة فيها رابط غريب يقول "اضغط هنا". قبل أن أنقر عليه، من يجب أن أسأل؟',
+        options: [
+            { text: 'أسأل صديقي في اللعبة 🎮', isCorrect: false, msg: 'خطأ! يجب أن تسأل شخصاً بالغاً.', penalty: true },
+            { text: 'أسأل شخصاً بالغاً موثوقاً 👩‍👦', isCorrect: true, msg: 'ممتاز! والدتي أو معلمي هم الأشخاص الموثوقين.' }
+        ],
+        shieldUpdate: 3
+    },
+    {
+        type: 'dialog',
+        character: 'assets/eman_character.png',
+        text: 'شكراً لمساعدتي! لقد تعلمت أن: فكر قبل أن تنقر، واحمِ معلوماتك، واطلب المساعدة دائماً!',
+        options: [
+            { text: 'لقد أكملنا قواعد السلامة! 🛡️', isCorrect: true, msg: 'تهانينا! لقد اكتمل درع البيانات الخاص بك!' }
+        ],
+        shieldUpdate: 4
+    }
+];
+
+let day1Index = 0;
+let day1SortingIndex = 0;
+let shieldParts = 0;
+
+function renderDay1Scenario() {
+    const container = document.getElementById('day1-scenario-container');
+    container.innerHTML = '';
+    hideFeedback();
+
+    if (day1Index >= day1Scenarios.length) {
+        container.innerHTML = `<h2 style="text-align:center; color:var(--success); font-size:2rem; margin-top:50px;">🎉 لقد أتممت مهام اليوم الأول بنجاح!</h2>`;
+        setTimeout(goHome, 4000);
+        return;
+    }
+
+    const sc = day1Scenarios[day1Index];
+    if (sc.type === 'dialog') {
+        let optsHTML = '';
+        sc.options.forEach((opt, idx) => {
+            optsHTML += `<button class="opt-btn" onclick="handleDay1Option(${idx})">${opt.text}</button>`;
+        });
+
+        container.innerHTML = `
+            <div class="character-dialog">
+                <img src="${sc.character}" class="character-avatar">
+                <div class="dialog-bubble">${sc.text}</div>
+            </div>
+            <div class="dialog-options" style="margin-top:20px;">
+                ${optsHTML}
+            </div>
+        `;
+    } else if (sc.type === 'sorting') {
+        const card = sc.cards[day1SortingIndex];
+        container.innerHTML = `
+            <h2 style="text-align:center; font-size:1.8rem; margin-bottom:10px;">عام أم خاص؟ 🤔</h2>
+            <div class="sort-card">${card.text}</div>
+            <div class="sort-actions">
+                <button class="sort-btn public" onclick="handleDay1Sort(true)">عام 🌍</button>
+                <button class="sort-btn private" onclick="handleDay1Sort(false)">خاص 🔒</button>
+            </div>
+        `;
+    }
+}
+
+function handleDay1Option(optIdx) {
+    const sc = day1Scenarios[day1Index];
+    const opt = sc.options[optIdx];
+    
+    if (opt.isCorrect) {
+        showFeedback('day1', opt.msg, true);
+        if (sc.shieldUpdate !== undefined && sc.shieldUpdate > shieldParts) {
+            shieldParts = sc.shieldUpdate;
+            updateShieldDisplay();
+        }
+        day1Index++;
+        setTimeout(renderDay1Scenario, 2500);
+    } else {
+        showFeedback('day1', opt.msg, false);
+        if (opt.penalty) {
+            showDirtyFootprint();
+        }
+    }
+}
+
+function handleDay1Sort(isPublicAnswer) {
+    const sc = day1Scenarios[day1Index];
+    const card = sc.cards[day1SortingIndex];
+    
+    if (isPublicAnswer === card.isPublic) {
+        playSound('win');
+        addScore(true);
+        day1SortingIndex++;
+        if (day1SortingIndex >= sc.cards.length) {
+            // Finished sorting game
+            day1SortingIndex = 0;
+            day1Index++;
+            showFeedback('day1', 'رائع! لقد قمت بتصنيف جميع المعلومات بنجاح! 🛡️', true);
+            shieldParts = 2; // Unlock next shield part
+            updateShieldDisplay();
+            setTimeout(renderDay1Scenario, 2500);
+        } else {
+            renderDay1Scenario();
+        }
+    } else {
+        showFeedback('day1', 'خطأ! ركز جيداً، هذه المعلومة ليست في المكان الصحيح.', false);
+        showDirtyFootprint();
+    }
+}
+
+function updateShieldDisplay() {
+    const shieldImg = document.getElementById('data-shield-img');
+    const statusText = document.getElementById('shield-status-text');
+    
+    if (shieldParts === 0) {
+        statusText.innerText = "اجمع 4 أجزاء لاكتمال الدرع!";
+    } else if (shieldParts === 4) {
+        shieldImg.classList.remove('dimmed-shield');
+        shieldImg.classList.add('glowing-shield');
+        statusText.innerText = "اكتمل درع البيانات الخاص بك! 🛡️✨";
+        playSound('win');
+        
+        // Notify admin via Firebase
+        if (currentUser && currentUser.teamId) {
+            const teamData = teamsConfig[currentUser.teamId];
+            teamData.shieldComplete = true;
+            db.ref('cyber_teams_config/' + currentUser.teamId).set(teamData);
+        }
+    } else {
+        statusText.innerText = `الدرع يكتمل... (${shieldParts}/4)`;
+        shieldImg.style.filter = `grayscale(${100 - (shieldParts*25)}%) opacity(${0.3 + (shieldParts*0.2)})`;
+    }
+}
+
+function showDirtyFootprint() {
+    playSound('error');
+    const footprint = document.getElementById('dirty-footprint-overlay');
+    footprint.classList.add('show-footprint');
+    setTimeout(() => {
+        footprint.classList.remove('show-footprint');
+    }, 2500);
+}
+
+// Hook into openApp for Day1 Initialization
+const originalOpenApp = openApp;
+openApp = function(appId) {
+    originalOpenApp(appId);
+    if (appId === 'day1') {
+        day1Index = 0;
+        day1SortingIndex = 0;
+        shieldParts = 0;
+        document.getElementById('data-shield-img').className = 'dimmed-shield';
+        updateShieldDisplay();
+        renderDay1Scenario();
+    }
+};

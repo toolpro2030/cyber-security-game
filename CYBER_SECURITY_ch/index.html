@@ -86,6 +86,16 @@
                 </div>
                 
                 <div class="apps-grid">
+                    <!-- Day 1 App Button (Premium) -->
+                    <div class="app-icon premium-app-btn" onclick="openApp('day1')">
+                        <div class="icon-bg premium-bg">
+                            <img src="assets/eman_character.png" alt="إيمان" class="hero-img">
+                            <div class="shield-progress-mini">
+                                <i class="fa-solid fa-shield-halved"></i> مهام اليوم الأول
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="app-icon" onclick="openApp('phishing')">
                         <div class="icon-bg" style="background:#3b82f6;"><i class="fa-solid fa-comment-dots"></i></div>
                         <span>الرسائل</span>
@@ -233,6 +243,36 @@
                     </div>
                 </div>
                 <div id="email-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW APP: Day 1 Academy (Interactive Story & Games) -->
+            <div id="app-day1" class="app-screen">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header">
+                    <div class="progress-tracker" id="day1-tracker"></div>
+                    <span>اليوم الأول: بصمتي الرقمية</span>
+                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                
+                <!-- Day 1 Content Area -->
+                <div class="app-content-area day1-theme">
+                    <!-- Data Shield Display -->
+                    <div class="shield-container">
+                        <div class="shield-base">
+                            <img src="assets/data_shield.png" id="data-shield-img" class="dimmed-shield">
+                        </div>
+                        <div class="shield-status" id="shield-status-text">اجمع 4 أجزاء لاكتمال الدرع!</div>
+                    </div>
+
+                    <!-- Dynamic Scenario Container -->
+                    <div id="day1-scenario-container" class="scenario-box">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+                <div id="day1-feedback" class="feedback-msg"></div>
+                
+                <!-- Dirty Footprint Overlay -->
+                <img src="assets/dirty_footprint.png" id="dirty-footprint-overlay" class="footprint-overlay">
             </div>
 
             <!-- Certificate Screen -->
