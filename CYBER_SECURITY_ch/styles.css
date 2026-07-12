@@ -19,8 +19,8 @@ body { background: var(--bg); display: flex; justify-content: center; align-item
 
 /* Landscape Tablet Frame - Responsive */
 #tablet-frame {
-    width: 95vw; max-width: 1000px; 
-    height: 90vh; max-height: 700px; 
+    width: 98vw; max-width: 1600px; 
+    height: 95vh; max-height: 1000px; 
     background: var(--tablet-body); border-radius: 40px;
     padding: 20px; box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 10px rgba(255,255,255,0.2);
     position: relative; display: flex; flex-direction: row; align-items: center; gap: 15px;
@@ -152,37 +152,35 @@ body { background: var(--bg); display: flex; justify-content: center; align-item
     .cert-border { box-shadow: none; border: 5px solid black; }
 }
 
- / *   P r e m i u m   D a y   1   S t y l e s   * / 
- . p r e m i u m - a p p - b t n   {   g r i d - c o l u m n :   s p a n   3 ;   m a r g i n - b o t t o m :   1 5 p x ;   } 
- . p r e m i u m - b g   {   b a c k g r o u n d :   l i n e a r - g r a d i e n t ( 1 3 5 d e g ,   # f 5 9 e 0 b ,   # e f 4 4 4 4 ) ;   w i d t h :   1 0 0 % ;   h e i g h t :   1 2 0 p x ;   b o r d e r - r a d i u s :   2 0 p x ;   p o s i t i o n :   r e l a t i v e ;   o v e r f l o w :   h i d d e n ;   b o x - s h a d o w :   0   1 0 p x   2 5 p x   r g b a ( 2 3 9 ,   6 8 ,   6 8 ,   0 . 4 ) ;   b o r d e r :   3 p x   s o l i d   # f c d 3 4 d ;   } 
- . h e r o - i m g   {   h e i g h t :   1 3 0 % ;   p o s i t i o n :   a b s o l u t e ;   b o t t o m :   0 ;   r i g h t :   2 0 p x ;   f i l t e r :   d r o p - s h a d o w ( 0   5 p x   1 5 p x   r g b a ( 0 , 0 , 0 , 0 . 6 ) ) ;   p o i n t e r - e v e n t s :   n o n e ;   } 
- . s h i e l d - p r o g r e s s - m i n i   {   p o s i t i o n :   a b s o l u t e ;   b o t t o m :   1 5 p x ;   l e f t :   2 0 p x ;   b a c k g r o u n d :   r g b a ( 0 , 0 , 0 , 0 . 6 ) ;   p a d d i n g :   8 p x   1 5 p x ;   b o r d e r - r a d i u s :   2 0 p x ;   f o n t - w e i g h t :   b o l d ;   f o n t - s i z e :   1 . 1 r e m ;   b o x - s h a d o w :   0   5 p x   1 0 p x   r g b a ( 0 , 0 , 0 , 0 . 3 ) ;   b o r d e r :   1 p x   s o l i d   r g b a ( 2 5 5 , 2 5 5 , 2 5 5 , 0 . 2 ) ;   } 
- 
- . d a y 1 - t h e m e   {   b a c k g r o u n d :   l i n e a r - g r a d i e n t ( t o   b o t t o m ,   # 1 e 2 9 3 b ,   # 0 f 1 7 2 a ) ;   c o l o r :   w h i t e ;   d i s p l a y :   f l e x ;   f l e x - d i r e c t i o n :   c o l u m n ;   a l i g n - i t e m s :   c e n t e r ;   } 
- . s h i e l d - c o n t a i n e r   {   t e x t - a l i g n :   c e n t e r ;   m a r g i n - b o t t o m :   2 0 p x ;   w i d t h :   1 0 0 % ;   } 
- . s h i e l d - b a s e   {   w i d t h :   1 2 0 p x ;   h e i g h t :   1 2 0 p x ;   m a r g i n :   0   a u t o   1 0 p x ;   p o s i t i o n :   r e l a t i v e ;   } 
- . d i m m e d - s h i e l d   {   w i d t h :   1 0 0 % ;   h e i g h t :   1 0 0 % ;   o b j e c t - f i t :   c o n t a i n ;   f i l t e r :   g r a y s c a l e ( 1 0 0 % )   o p a c i t y ( 0 . 3 ) ;   t r a n s i t i o n :   f i l t e r   1 s ,   t r a n s f o r m   0 . 5 s ;   } 
- . g l o w i n g - s h i e l d   {   f i l t e r :   g r a y s c a l e ( 0 % )   d r o p - s h a d o w ( 0   0   3 0 p x   # 3 b 8 2 f 6 )   d r o p - s h a d o w ( 0   0   1 0 p x   # f 5 9 e 0 b )   ! i m p o r t a n t ;   t r a n s f o r m :   s c a l e ( 1 . 1 ) ;   } 
- . s h i e l d - s t a t u s   {   f o n t - w e i g h t :   b o l d ;   c o l o r :   # c b d 5 e 1 ;   f o n t - s i z e :   1 . 2 r e m ;   } 
- 
- . s c e n a r i o - b o x   {   b a c k g r o u n d :   r g b a ( 2 5 5 , 2 5 5 , 2 5 5 , 0 . 1 ) ;   b o r d e r :   2 p x   s o l i d   r g b a ( 2 5 5 , 2 5 5 , 2 5 5 , 0 . 2 ) ;   b o r d e r - r a d i u s :   2 0 p x ;   p a d d i n g :   2 5 p x ;   w i d t h :   9 5 % ;   m a x - w i d t h :   6 0 0 p x ;   b o x - s h a d o w :   0   1 5 p x   3 0 p x   r g b a ( 0 , 0 , 0 , 0 . 5 ) ;   b a c k d r o p - f i l t e r :   b l u r ( 1 0 p x ) ;   p o s i t i o n :   r e l a t i v e ;   d i s p l a y : f l e x ;   f l e x - d i r e c t i o n : c o l u m n ;   g a p : 2 0 p x ;   } 
- . c h a r a c t e r - d i a l o g   {   d i s p l a y :   f l e x ;   g a p :   2 0 p x ;   a l i g n - i t e m s :   f l e x - s t a r t ;   } 
- . c h a r a c t e r - a v a t a r   {   w i d t h :   1 0 0 p x ;   h e i g h t :   1 0 0 p x ;   o b j e c t - f i t :   c o v e r ;   b o r d e r - r a d i u s :   5 0 % ;   b o r d e r :   4 p x   s o l i d   v a r ( - - p r i m a r y ) ;   b o x - s h a d o w :   0   5 p x   1 5 p x   r g b a ( 0 , 0 , 0 , 0 . 5 ) ;   b a c k g r o u n d :   # f 1 f 5 f 9 ;   } 
- . d i a l o g - b u b b l e   {   b a c k g r o u n d :   w h i t e ;   c o l o r :   # 1 e 2 9 3 b ;   p a d d i n g :   2 0 p x ;   b o r d e r - r a d i u s :   2 0 p x ;   b o r d e r - t o p - r i g h t - r a d i u s :   0 ;   f o n t - s i z e :   1 . 4 r e m ;   f o n t - w e i g h t :   b o l d ;   f l e x :   1 ;   p o s i t i o n :   r e l a t i v e ;   b o x - s h a d o w :   0   1 0 p x   2 0 p x   r g b a ( 0 , 0 , 0 , 0 . 3 ) ;   } 
- . d i a l o g - b u b b l e : : b e f o r e   {   c o n t e n t : " " ;   p o s i t i o n : a b s o l u t e ;   t o p : 0 ;   r i g h t : - 1 5 p x ;   b o r d e r - w i d t h :   1 5 p x   0   0   1 5 p x ;   b o r d e r - s t y l e :   s o l i d ;   b o r d e r - c o l o r :   t r a n s p a r e n t   t r a n s p a r e n t   t r a n s p a r e n t   w h i t e ;   } 
- . d i a l o g - o p t i o n s   {   d i s p l a y :   f l e x ;   f l e x - d i r e c t i o n :   c o l u m n ;   g a p :   1 0 p x ;   } 
- . o p t - b t n   {   b a c k g r o u n d :   r g b a ( 2 5 5 , 2 5 5 , 2 5 5 , 0 . 1 ) ;   b o r d e r :   2 p x   s o l i d   r g b a ( 2 5 5 , 2 5 5 , 2 5 5 , 0 . 3 ) ;   c o l o r :   w h i t e ;   p a d d i n g :   1 5 p x ;   b o r d e r - r a d i u s :   1 2 p x ;   f o n t - s i z e :   1 . 3 r e m ;   c u r s o r :   p o i n t e r ;   t r a n s i t i o n :   b a c k g r o u n d   0 . 2 s ,   t r a n s f o r m   0 . 1 s ;   f o n t - w e i g h t :   b o l d ;   t e x t - a l i g n :   c e n t e r ;   } 
- . o p t - b t n : a c t i v e   {   t r a n s f o r m :   s c a l e ( 0 . 9 8 ) ;   b a c k g r o u n d :   r g b a ( 2 5 5 , 2 5 5 , 2 5 5 , 0 . 2 ) ;   } 
- 
- . s o r t - c a r d   {   b a c k g r o u n d :   w h i t e ;   c o l o r :   # 1 e 2 9 3 b ;   p a d d i n g :   3 0 p x ;   b o r d e r - r a d i u s :   2 0 p x ;   f o n t - s i z e :   2 r e m ;   f o n t - w e i g h t :   b o l d ;   t e x t - a l i g n :   c e n t e r ;   m a r g i n :   2 0 p x   a u t o ;   w i d t h :   8 0 % ;   b o x - s h a d o w :   0   1 0 p x   2 0 p x   r g b a ( 0 , 0 , 0 , 0 . 3 ) ;   b o r d e r - b o t t o m :   5 p x   s o l i d   v a r ( - - p r i m a r y ) ;   a n i m a t i o n :   p o p I n   0 . 5 s   c u b i c - b e z i e r ( 0 . 1 7 5 ,   0 . 8 8 5 ,   0 . 3 2 ,   1 . 2 7 5 ) ;   } 
- . s o r t - a c t i o n s   {   d i s p l a y :   f l e x ;   g a p :   2 0 p x ;   j u s t i f y - c o n t e n t :   c e n t e r ;   } 
- . s o r t - b t n   {   f l e x :   1 ;   p a d d i n g :   2 0 p x ;   b o r d e r - r a d i u s :   1 5 p x ;   b o r d e r :   n o n e ;   f o n t - s i z e :   1 . 5 r e m ;   f o n t - w e i g h t :   b o l d ;   c o l o r :   w h i t e ;   c u r s o r :   p o i n t e r ;   b o x - s h a d o w :   0   5 p x   1 5 p x   r g b a ( 0 , 0 , 0 , 0 . 3 ) ;   t r a n s i t i o n :   t r a n s f o r m   0 . 2 s ;   } 
- . s o r t - b t n . p u b l i c   {   b a c k g r o u n d :   v a r ( - - p r i m a r y ) ;   } 
- . s o r t - b t n . p r i v a t e   {   b a c k g r o u n d :   v a r ( - - d a n g e r ) ;   } 
- . s o r t - b t n : a c t i v e   {   t r a n s f o r m :   s c a l e ( 0 . 9 ) ;   } 
- 
- . f o o t p r i n t - o v e r l a y   {   p o s i t i o n :   a b s o l u t e ;   t o p :   5 0 % ;   l e f t :   5 0 % ;   t r a n s f o r m :   t r a n s l a t e ( - 5 0 % ,   - 5 0 % )   s c a l e ( 0 ) ;   w i d t h :   2 5 0 p x ;   o p a c i t y :   0 ;   t r a n s i t i o n :   t r a n s f o r m   0 . 5 s   c u b i c - b e z i e r ( 0 . 1 7 5 ,   0 . 8 8 5 ,   0 . 3 2 ,   1 . 2 7 5 ) ,   o p a c i t y   0 . 5 s ;   z - i n d e x :   1 0 0 ;   p o i n t e r - e v e n t s :   n o n e ;   } 
- . f o o t p r i n t - o v e r l a y . s h o w - f o o t p r i n t   {   t r a n s f o r m :   t r a n s l a t e ( - 5 0 % ,   - 5 0 % )   s c a l e ( 1 )   r o t a t e ( - 1 5 d e g ) ;   o p a c i t y :   0 . 8 ;   } 
- @ k e y f r a m e s   p o p I n   {   f r o m   {   t r a n s f o r m :   s c a l e ( 0 . 5 ) ;   o p a c i t y :   0 ;   }   t o   {   t r a n s f o r m :   s c a l e ( 1 ) ;   o p a c i t y :   1 ;   }   } 
-  
- 
+/* Premium Day 1 Styles */
+.premium-app-btn { grid-column: span 3; margin-bottom: 15px; }
+.premium-bg { background: linear-gradient(135deg, #f59e0b, #ef4444); width: 100%; height: 120px; border-radius: 20px; position: relative; overflow: hidden; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4); border: 3px solid #fcd34d; }
+.hero-img { height: 130%; position: absolute; bottom: 0; right: 20px; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.6)); pointer-events: none; }
+.shield-progress-mini { position: absolute; bottom: 15px; left: 20px; background: rgba(0,0,0,0.6); color: white; padding: 8px 15px; border-radius: 20px; font-weight: bold; font-size: 1.1rem; box-shadow: 0 5px 10px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); }
+
+.day1-theme { background: linear-gradient(to bottom, #1e293b, #0f172a); color: white; display: flex; flex-direction: column; align-items: center; }
+.shield-container { text-align: center; margin-bottom: 20px; width: 100%; }
+.shield-base { width: 120px; height: 120px; margin: 0 auto 10px; position: relative; }
+.dimmed-shield { width: 100%; height: 100%; object-fit: contain; filter: grayscale(100%) opacity(0.3); transition: filter 1s, transform 0.5s; }
+.glowing-shield { filter: grayscale(0%) drop-shadow(0 0 30px #3b82f6) drop-shadow(0 0 10px #f59e0b) !important; transform: scale(1.1); width: 100%; height: 100%; object-fit: contain;}
+.shield-status { font-weight: bold; color: #cbd5e1; font-size: 1.2rem; }
+
+.scenario-box { background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 25px; width: 95%; max-width: 600px; box-shadow: 0 15px 30px rgba(0,0,0,0.5); backdrop-filter: blur(10px); position: relative; display:flex; flex-direction:column; gap:20px; }
+.character-dialog { display: flex; gap: 20px; align-items: flex-start; }
+.character-avatar { width: 100px; height: 100px; object-fit: cover; border-radius: 50%; border: 4px solid var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.5); background: #f1f5f9; }
+.dialog-bubble { background: white; color: #1e293b; padding: 20px; border-radius: 20px; border-top-right-radius: 0; font-size: 1.4rem; font-weight: bold; flex: 1; position: relative; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+.dialog-bubble::before { content:""; position:absolute; top:0; right:-15px; border-width: 15px 0 0 15px; border-style: solid; border-color: transparent transparent transparent white; }
+.dialog-options { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn { background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); color: white; padding: 15px; border-radius: 12px; font-size: 1.3rem; cursor: pointer; transition: background 0.2s, transform 0.1s; font-weight: bold; text-align: center; }
+.opt-btn:active { transform: scale(0.98); background: rgba(255,255,255,0.2); }
+
+.sort-card { background: white; color: #1e293b; padding: 30px; border-radius: 20px; font-size: 2rem; font-weight: bold; text-align: center; margin: 20px auto; width: 80%; box-shadow: 0 10px 20px rgba(0,0,0,0.3); border-bottom: 5px solid var(--primary); animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.sort-actions { display: flex; gap: 20px; justify-content: center; }
+.sort-btn { flex: 1; padding: 20px; border-radius: 15px; border: none; font-size: 1.5rem; font-weight: bold; color: white; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: transform 0.2s; }
+.sort-btn.public { background: var(--primary); }
+.sort-btn.private { background: var(--danger); }
+.sort-btn:active { transform: scale(0.9); }
+
+.footprint-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); width: 250px; opacity: 0; transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s; z-index: 100; pointer-events: none; }
+.footprint-overlay.show-footprint { transform: translate(-50%, -50%) scale(1) rotate(-15deg); opacity: 0.8; }
+@keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
