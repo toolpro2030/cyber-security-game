@@ -258,8 +258,9 @@ body { background: var(--bg); display: flex; justify-content: center; align-item
 .selfie-title { font-size:1.3rem; color:#be185d; text-align:center; font-weight:bold; padding:0 10px; }
 .selfie-photo-wrapper { position:relative; width:100%; max-width:520px; border-radius:20px; overflow:hidden; box-shadow:0 15px 30px rgba(0,0,0,0.3); cursor:crosshair; border:3px solid #be185d; }
 .selfie-photo-img { width:100%; display:block; }
-/* Hotspots HIDDEN by default - student discovers freely */
-.hotspot { position:absolute; width:50px; height:50px; border-radius:50%; border:none; background:transparent; cursor:pointer; transform:translate(-50%,-50%); transition:all 0.4s; pointer-events:all; }
+/* Hotspots have a faint pulse so students know where to look */
+.hotspot { position:absolute; width:50px; height:50px; border-radius:50%; border:2px dashed rgba(239,68,68,0.5); background:rgba(239,68,68,0.1); cursor:pointer; transform:translate(-50%,-50%); transition:all 0.4s; pointer-events:all; animation:hintPulse 2s infinite; }
+@keyframes hintPulse { 0%,100%{transform:translate(-50%,-50%) scale(1); opacity:0.6;} 50%{transform:translate(-50%,-50%) scale(1.1); opacity:1;} }
 .hotspot.found { background:rgba(239,68,68,0.85); border:3px solid white; box-shadow:0 0 15px rgba(239,68,68,0.8); animation:foundPop 0.5s ease; }
 @keyframes foundPop { 0%{transform:translate(-50%,-50%) scale(0);} 70%{transform:translate(-50%,-50%) scale(1.3);} 100%{transform:translate(-50%,-50%) scale(1);} }
 .hotspot-badge { position:absolute; top:-40px; left:50%; transform:translateX(-50%); background:#ef4444; color:white; padding:5px 12px; border-radius:10px; font-size:0.95rem; font-weight:bold; white-space:nowrap; opacity:0; transition:opacity 0.4s; box-shadow:0 3px 10px rgba(0,0,0,0.3); }
