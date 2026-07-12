@@ -235,15 +235,15 @@
             }
 
             storyLibrary.forEach(story => {
-                const sData = storiesConfig[story.id];
+                const sData = storiesConfig[story.id] || { pin: '', views: 0 };
                 const isGirls = story.id.startsWith('g') ? 'girls' : '';
                 storiesListUI.innerHTML += `
                     <div class="list-item ${isGirls}">
                         <div class="list-item-info" style="width:100%;">
                             <span>${story.title}</span>
-                            <small>الزيارات الحالية: <span style="color:var(--success); font-weight:bold;">${sData.views} زيارة</span></small>
+                            <small>الزيارات الحالية: <span style="color:var(--success); font-weight:bold;">${sData.views || 0} زيارة</span></small>
                             <div style="display:flex; gap:5px; margin-top:10px;">
-                                <input type="text" id="pin_${story.id}" value="${sData.pin}" placeholder="بدون باسوورد" style="padding:5px; border-radius:5px; border:none; width:120px; font-weight:bold; text-align:center;" maxlength="6">
+                                <input type="text" id="pin_${story.id}" value="${sData.pin || ''}" placeholder="بدون باسوورد" style="padding:5px; border-radius:5px; border:none; width:120px; font-weight:bold; text-align:center;" maxlength="6">
                                 <button onclick="saveStoryPin('${story.id}')" style="background:var(--primary); color:white; border:none; border-radius:5px; padding:5px 10px; cursor:pointer;"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
                             </div>
                         </div>

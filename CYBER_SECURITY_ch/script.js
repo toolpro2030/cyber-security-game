@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // --- Profile & Grouping & Scoring ---
-let currentUser = null;
+let currentUser = { name: "بطل", teamId: null, teamName: "" };
 let teamsConfig = globalTeamsConfig;
 
 window.onTeamsUpdated = function(data) {
