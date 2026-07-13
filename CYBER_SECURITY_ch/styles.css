@@ -282,3 +282,87 @@ body { background: var(--bg); display: flex; justify-content: center; align-item
 .star-message { font-size:3rem; font-weight:900; color:#fbbf24; text-shadow:0 0 20px gold, 0 5px 20px rgba(0,0,0,0.5); margin-top:20px; }
 @keyframes starCelebration { 0%{opacity:0;transform:scale(0.5);} 20%{opacity:1;transform:scale(1.1);} 70%{opacity:1;transform:scale(1);} 100%{opacity:0;} }
 
+/* ====== DAY 2 ACADEMY ====== */
+.day2-glow { animation: day2Pulse 2s infinite alternate; }
+@keyframes day2Pulse { from{box-shadow: 0 0 10px #16a34a, inset 0 0 10px #047857;} to{box-shadow: 0 0 20px #16a34a, inset 0 0 20px #047857;} }
+.day2-theme { background:linear-gradient(135deg, #dcfce7, #f0fdf4); }
+.permissions-theme { background:linear-gradient(135deg, #ffedd5, #fff7ed); }
+.mfa-theme { background:linear-gradient(135deg, #dbeafe, #eff6ff); }
+.mfa-content { display:flex; justify-content:center; align-items:center; }
+
+/* ====== ADVANCED GAMES ====== */
+/* Firewall */
+.firewall-theme { background:#0f172a; }
+.firewall-item { position:absolute; width:40px; height:40px; border-radius:10px; display:flex; justify-content:center; align-items:center; color:white; font-size:1.5rem; cursor:pointer; transition:transform 0.2s; box-shadow:0 5px 15px rgba(0,0,0,0.5); z-index:5; user-select:none; }
+
+/* VPN Tunnel */
+.vpn-theme { background:linear-gradient(135deg, #e0f2fe, #bae6fd); }
+.vpn-content-area { display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; }
+.vpn-tunnel { position:relative; width:80%; max-width:400px; height:150px; border:4px dashed #94a3b8; border-radius:20px; display:flex; justify-content:center; align-items:center; margin-bottom:20px; transition:all 0.5s; }
+.vpn-tunnel.vpn-active { border:4px solid #0284c7; background:rgba(2,132,199,0.2); box-shadow:0 0 30px rgba(2,132,199,0.5), inset 0 0 20px rgba(2,132,199,0.5); }
+.user-data { padding:15px 30px; background:#f8fafc; border-radius:10px; font-weight:bold; font-size:1.2rem; border:2px solid #cbd5e1; z-index:2; position:relative; }
+.hacker-threat { position:absolute; font-size:2.5rem; color:#64748b; top:50%; left:-30px; transform:translateY(-50%); transition:all 0.5s; z-index:1; }
+
+/* Social Media */
+.social-theme { background:linear-gradient(135deg, #fce7f3, #fbcfe8); }
+.social-setting { display:flex; justify-content:space-between; align-items:center; padding:15px; background:white; border-radius:10px; margin-bottom:15px; cursor:pointer; border:1px solid #e2e8f0; transition:all 0.2s; }
+.social-setting:active { transform:scale(0.98); }
+.text-danger { color:#ef4444; }
+
+/* Log Hunter */
+.loghunter-theme { background:#0f172a; }
+.hidden-tracker { background:rgba(239,68,68,0.2); padding:0 5px; border-radius:3px; cursor:crosshair; transition:all 0.3s; user-select:none; }
+.hidden-tracker:hover { background:rgba(239,68,68,0.5); }
+
+/* ====== CRYPTO & HACK SIMULATORS ====== */
+/* Cipher Room */
+.cipher-theme { background:linear-gradient(135deg, #1e1b4b, #312e81); }
+
+/* Crack Simulator */
+.cracksim-theme { background:#1c1917; }
+#cracksim-result { transition:all 0.5s; box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+
+/* MFA Sort */
+.mfasort-theme { background:linear-gradient(135deg, #f0fdf4, #dcfce7); }
+
+/* =========================================
+   📱 RESPONSIVE DESIGN (Mobile & Tablet)
+   ========================================= */
+@media (max-width: 768px) {
+    body { padding: 0; margin: 0; background: var(--tablet-body); }
+    
+    /* Remove physical tablet borders and make it full screen */
+    #tablet-frame { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; padding: 0; box-shadow: none; gap: 0; }
+    
+    /* Hide the fake camera hole and home button */
+    .camera-hole, .home-button { display: none !important; }
+    
+    .tablet-screen { border-radius: 0; height: 100vh; width: 100vw; }
+    
+    /* Startup Screen Adjustments */
+    .startup-content { padding: 15px; width: 90%; }
+    .startup-content h1 { font-size: 1.8rem !important; }
+    
+    /* Home Screen Adjustments */
+    .home-header-area { flex-direction: column; text-align: center; gap: 10px; padding: 15px; }
+    .welcome-text { font-size: 1.8rem; }
+    .apps-grid { grid-template-columns: repeat(2, 1fr) !important; padding: 10px 15px !important; gap: 15px !important; }
+    .icon-bg { width: 60px !important; height: 60px !important; font-size: 1.8rem !important; }
+    .app-icon span { font-size: 0.9rem !important; }
+    
+    /* Global Adjustments */
+    .action-btn { padding: 10px !important; font-size: 1rem !important; }
+    .app-header { font-size: 1.1rem !important; padding: 10px 15px !important; }
+    
+    /* Specific App Adjustments */
+    .phishing-email { padding: 15px !important; }
+    #email-body { font-size: 1rem !important; }
+    .cipher-machine { padding: 15px !important; }
+    .decision-actions { flex-direction: column; gap: 10px !important; }
+    .decision-actions .action-btn { max-width: 100% !important; }
+    
+    /* Admin Dashboard Mobile Adjustments */
+    .admin-container { padding: 10px; }
+    .dashboard-panel { flex-direction: column; width: 100%; }
+    .team-card { width: 100% !important; }
+}

@@ -77,9 +77,34 @@
 </style>
 </head>
 <body>
-    
+    <!-- Admin Security Lock Screen -->
+    <div id="admin-lock-screen" style="position:fixed; inset:0; background:#0a0f1e; z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+        <i class="fa-solid fa-user-secret" style="font-size:5rem; color:#ef4444; margin-bottom:20px;"></i>
+        <h1 style="color:white; margin-bottom:10px;">دخول آمن للوحة التحكم</h1>
+        <p style="color:#94a3b8; margin-bottom:30px;">الرجاء إدخال كلمة المرور للمتابعة</p>
+        <input type="password" id="admin-pass-input" placeholder="كلمة المرور..." style="padding:15px; font-size:1.5rem; border-radius:10px; border:none; background:#1e293b; color:white; width:300px; text-align:center; margin-bottom:20px; outline:none;" dir="ltr">
+        <button onclick="checkAdminPassword()" style="padding:15px 40px; background:#3b82f6; color:white; border:none; border-radius:10px; font-size:1.5rem; cursor:pointer; font-weight:bold;">دخول 🚀</button>
+        <p id="admin-error-msg" style="color:#ef4444; margin-top:15px; display:none;">كلمة المرور غير صحيحة!</p>
+    </div>
+
     <h1>🛸 مركز تحكم أبطال السايبر</h1>
     <p class="header-sub">لوحة تحكم المعلم - NASA Control Room <span class="live-indicator"></span> مباشر</p>
+    
+    <div style="text-align:center; margin-bottom:30px;">
+        <button onclick="openChangePasswordModal()" style="padding:10px 20px; background:#64748b; color:white; border:none; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-key"></i> تغيير الرقم السري للإدارة</button>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="change-pass-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:999; justify-content:center; align-items:center;">
+        <div style="background:#1e293b; padding:40px; border-radius:20px; text-align:center;">
+            <h2 style="color:white; margin-bottom:20px;">تغيير الرقم السري للإدارة</h2>
+            <input type="password" id="new-admin-pass" placeholder="الرقم السري الجديد" style="padding:15px; width:100%; margin-bottom:20px; border-radius:10px; border:none; font-size:1.2rem;">
+            <div style="display:flex; gap:10px;">
+                <button onclick="saveNewAdminPassword()" style="flex:1; padding:15px; background:#10b981; color:white; border:none; border-radius:10px; cursor:pointer;">حفظ ✅</button>
+                <button onclick="document.getElementById('change-pass-modal').style.display='none'" style="flex:1; padding:15px; background:#ef4444; color:white; border:none; border-radius:10px; cursor:pointer;">إلغاء ❌</button>
+            </div>
+        </div>
+    </div>
     
     <div class="admin-container">
         
@@ -144,6 +169,7 @@
     </div>
 
     <div class="actions">
+        <button onclick="initialize90Students()" style="background:#8b5cf6; color:white; border:none; padding:15px 30px; font-size:1.2rem; border-radius:10px; cursor:pointer; font-weight:bold; margin-left:10px;"><i class="fa-solid fa-users-gear"></i> توليد وإضافة الـ 90 طالباً 🚀</button>
         <button class="reset-btn" onclick="resetAllScores()"><i class="fa-solid fa-rotate-right"></i> تصفير جميع النقاط والزيارات (مسابقة جديدة)</button>
     </div>
 
@@ -165,19 +191,52 @@
         ];
 
         // --- State Management ---
+        let studentsConfig = {};
         let teamsConfig = {};
-        let storiesConfig = {};
+        let currentAdminPass = "admin123";
         
         // Listeners for Real-time DB Updates
-        window.onTeamsUpdated = function(data) {
-            const currentCount = Object.keys(teamsConfig).length;
-            teamsConfig = data || {};
+        // 1. Admin Password Listener
+        db.ref('admin_config/password').on('value', snap => {
+            if(snap.exists()) currentAdminPass = snap.val();
+        });
+
+        // 2. Teams Listener (For Dropdowns)
+        db.ref('cyber_teams_config').on('value', snap => {
+            teamsConfig = snap.val() || {};
+            renderManagementUI();
             renderDashboardUI();
-            // Only re-render management UI if team count changes, to avoid losing input focus
-            if (Object.keys(teamsConfig).length !== currentCount) {
-                renderManagementUI();
+        });
+
+        // 3. Students Data Listener
+        db.ref('students').on('value', snap => {
+            studentsConfig = snap.val() || {};
+            renderDashboardUI();
+        });
+
+        function checkAdminPassword() {
+            const val = document.getElementById('admin-pass-input').value;
+            if(val === currentAdminPass) {
+                document.getElementById('admin-lock-screen').style.display = 'none';
+            } else {
+                document.getElementById('admin-error-msg').style.display = 'block';
             }
-        };
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('change-pass-modal').style.display = 'flex';
+        }
+
+        function saveNewAdminPassword() {
+            const newPass = document.getElementById('new-admin-pass').value.trim();
+            if(newPass.length < 4) {
+                alert('الرقم السري قصير جداً!');
+                return;
+            }
+            db.ref('admin_config/password').set(newPass);
+            document.getElementById('change-pass-modal').style.display = 'none';
+            alert('تم تغيير الرقم السري بنجاح!');
+        }
 
         window.onStoriesUpdated = function(data) {
             storiesConfig = data || {};
@@ -243,17 +302,42 @@
         }
 
         function resetAllScores() {
-            if(confirm("هل أنت متأكد من تصفير نقاط الفرق وعدد زيارات القصص؟")) {
-                for(const key in teamsConfig) {
-                    teamsConfig[key].score = 0;
-                    teamsConfig[key].correct = 0;
-                    teamsConfig[key].wrong = 0;
+            if(confirm("هل أنت متأكد من تصفير نقاط الطلاب بالكامل؟")) {
+                for(const key in studentsConfig) {
+                    db.ref('students/' + key + '/totalScore').set(0);
+                    db.ref('students/' + key + '/stats').set({});
                 }
-                for(const key in storiesConfig) {
-                    storiesConfig[key].views = 0;
-                }
-                saveConfig();
             }
+        }
+
+        function initialize90Students() {
+            if(confirm("تحذير: سيتم إعادة ضبط قاعدة بيانات الطلاب وتوليد 90 طالباً بالباسووردات الافتراضية. هل تريد الاستمرار؟")) {
+                
+                let newStudents = {};
+                for(let i=1; i<=90; i++) {
+                    let code = 'STD' + String(i).padStart(2, '0');
+                    let password = String(1000 + (i * 73) % 9000); // Deterministic pseudo-random
+                    newStudents[code] = {
+                        name: 'طالب ' + i,
+                        password: password,
+                        teamId: '',
+                        totalScore: 0,
+                        stats: {}
+                    };
+                }
+
+                db.ref('students').set(newStudents)
+                .then(() => alert("تمت إضافة الـ 90 طالباً بنجاح!"))
+                .catch(e => alert("حدث خطأ أثناء الإضافة: " + e));
+            }
+        }
+
+        function assignStudentToTeam(studentId, selectElem) {
+            const newTeamId = selectElem.value;
+            db.ref('students/' + studentId + '/teamId').set(newTeamId);
+            
+            selectElem.style.backgroundColor = 'var(--success)';
+            setTimeout(() => selectElem.style.backgroundColor = 'rgba(255,255,255,0.05)', 500);
         }
 
         function renderManagementUI() {
@@ -300,31 +384,108 @@
         function renderDashboardUI() {
             const dashUI = document.getElementById('dashboard-ui');
             dashUI.innerHTML = '';
-            // Update star target selector
-            const starSelect = document.getElementById('star-target');
-            starSelect.innerHTML = '<option value="all">🌟 لجميع الفرق</option>';
+            
+            // Render students
+            const studentsArray = Object.entries(studentsConfig).sort((a,b) => (b[1].totalScore || 0) - (a[1].totalScore || 0));
 
-            for(const [id, team] of Object.entries(teamsConfig)) {
-                const shieldHTML = team.shieldComplete ? 
-                    `<div style="margin-top:10px; color:#3b82f6; font-weight:bold; font-size:1.2rem; text-shadow:0 0 10px #3b82f6;"><i class="fa-solid fa-shield-halved"></i> اكتمل درع اليوم الأول! ✨</div>` : 
-                    `<div style="margin-top:10px; color:#94a3b8;"><i class="fa-solid fa-shield-halved"></i> جاري تجميع الدرع...</div>`;
+            for(const [id, student] of studentsArray) {
+                let totalCorrect = 0;
+                let totalWrong = 0;
+                if(student.stats) {
+                    Object.values(student.stats).forEach(s => {
+                        totalCorrect += (s.correct || 0);
+                        totalWrong += (s.wrong || 0);
+                    });
+                }
+
+                // Build Team Dropdown
+                let teamDropdown = `<select onchange="assignStudentToTeam('${id}', this)" style="width:100%; padding:8px; border-radius:5px; border:1px solid #3b82f6; background:rgba(255,255,255,0.05); color:white; font-size:1rem; margin-bottom:10px;">
+                    <option value="">بدون فريق</option>`;
+                for(const [tId, tData] of Object.entries(teamsConfig)) {
+                    const selected = (student.teamId === tId) ? 'selected' : '';
+                    teamDropdown += `<option value="${tId}" ${selected}>${tData.name}</option>`;
+                }
+                teamDropdown += `</select>`;
+
+                const isBlocked = student.isBlocked === true;
+                const blockBtnColor = isBlocked ? 'var(--danger)' : '#475569';
+                const blockBtnText = isBlocked ? '🚫 محظور (فك الحظر)' : 'حظر الطالب 🚫';
 
                 dashUI.innerHTML += `
-                    <div class="team-card">
-                        <h2>${team.name}</h2>
-                        <div class="score">${team.score}</div>
+                    <div class="team-card" style="${isBlocked ? 'border-color: var(--danger); opacity: 0.8;' : ''}">
+                        <h2 style="font-size:1.5rem; ${isBlocked ? 'color: var(--danger); text-decoration: line-through;' : ''}">${student.name}</h2>
+                        <small style="color:#94a3b8; display:block; margin-bottom:5px;">كود: <strong style="color:white;">${id}</strong> | باسوورد: <strong style="color:var(--warning);">${student.password}</strong></small>
+                        
+                        ${teamDropdown}
+                        
+                        <textarea onblur="saveAdminNote('${id}', this)" placeholder="ملاحظات المعلم (سرية)..." style="width:100%; padding:8px; border-radius:5px; border:1px solid #cbd5e1; background:rgba(255,255,255,0.9); color:#333; font-size:0.9rem; margin-bottom:10px; resize:vertical; min-height:50px;">${student.adminNote || ''}</textarea>
+
+                        <div class="score" style="font-size:3rem;">${student.totalScore || 0}</div>
                         <div class="stats">
-                            <span class="stat-correct" title="إجابات صحيحة"><i class="fa-solid fa-check-circle"></i> ${team.correct}</span>
-                            <span class="stat-wrong" title="إجابات خاطئة"><i class="fa-solid fa-times-circle"></i> ${team.wrong}</span>
+                            <span class="stat-correct" title="إجابات صحيحة"><i class="fa-solid fa-check-circle"></i> ${totalCorrect}</span>
+                            <span class="stat-wrong" title="إجابات خاطئة"><i class="fa-solid fa-times-circle"></i> ${totalWrong}</span>
                         </div>
-                        ${shieldHTML}
-                        <button class="star-btn" onclick="sendStarToTeam('${id}', '${team.name}')">⭐ أرسل نجمة لـ${team.name}</button>
+                        <button class="star-btn" onclick="showStudentDetails('${id}')" style="background:var(--primary); margin-bottom:5px;">📊 عرض تفاصيل الحل</button>
+                        <button class="star-btn" onclick="sendStarToTeam('${id}', '${student.name}')" style="margin-bottom:5px;">⭐ نجمة التقدير</button>
+                        <button class="star-btn" onclick="toggleBlockStudent('${id}', ${isBlocked})" style="background:${blockBtnColor};">${blockBtnText}</button>
                     </div>
                 `;
-
-                // Add to star selector
-                starSelect.innerHTML += `<option value="${id}">⭐ ${team.name} فقط</option>`;
             }
+        }
+
+        // --- Admin Controls for Students ---
+        function toggleBlockStudent(id, currentStatus) {
+            const newStatus = !currentStatus;
+            db.ref('students/' + id + '/isBlocked').set(newStatus);
+        }
+
+        function saveAdminNote(id, textareaElem) {
+            const note = textareaElem.value.trim();
+            db.ref('students/' + id + '/adminNote').set(note);
+            textareaElem.style.borderColor = 'var(--success)';
+            setTimeout(() => textareaElem.style.borderColor = '#cbd5e1', 1000);
+        }
+
+        // --- View Details Modal ---
+        function showStudentDetails(id) {
+            const student = studentsConfig[id];
+            if(!student) return;
+            
+            let detailsHTML = `<h2 style="color:white; margin-bottom:20px;">تفاصيل: ${student.name}</h2>`;
+            detailsHTML += `<div style="display:flex; flex-direction:column; gap:10px; max-height:400px; overflow-y:auto; padding-right:10px;">`;
+            
+            if(student.stats && Object.keys(student.stats).length > 0) {
+                for(const [gameId, st] of Object.entries(student.stats)) {
+                    detailsHTML += `
+                        <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; text-align:right; border-right:4px solid #3b82f6;">
+                            <strong style="color:#60a5fa; font-size:1.2rem;">لعبة: ${gameId.toUpperCase()}</strong>
+                            <div style="margin-top:10px; display:flex; gap:15px; color:white;">
+                                <span style="color:#10b981;"><i class="fa-solid fa-check"></i> صح: ${st.correct || 0}</span>
+                                <span style="color:#ef4444;"><i class="fa-solid fa-xmark"></i> خطأ: ${st.wrong || 0}</span>
+                                <span style="color:#f59e0b;"><i class="fa-solid fa-star"></i> نقاط: ${st.score || 0}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                detailsHTML += `<p style="color:#94a3b8;">هذا الطالب لم يحل أي تمرين بعد.</p>`;
+            }
+            detailsHTML += `</div><button onclick="closeDetailsModal()" style="margin-top:20px; padding:10px 20px; background:#ef4444; color:white; border:none; border-radius:8px; cursor:pointer;">إغلاق ❌</button>`;
+            
+            let modal = document.getElementById('details-modal');
+            if(!modal) {
+                modal = document.createElement('div');
+                modal.id = 'details-modal';
+                modal.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:999; display:flex; justify-content:center; align-items:center;';
+                document.body.appendChild(modal);
+            }
+            modal.innerHTML = `<div style="background:#1e293b; padding:30px; border-radius:20px; width:90%; max-width:500px; text-align:center;">${detailsHTML}</div>`;
+            modal.style.display = 'flex';
+        }
+
+        function closeDetailsModal() {
+            const modal = document.getElementById('details-modal');
+            if(modal) modal.style.display = 'none';
         }
 
         // ============================

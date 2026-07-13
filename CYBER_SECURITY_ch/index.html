@@ -33,18 +33,27 @@
 
         <div class="tablet-screen" id="main-screen-container">
             
-            <!-- 1. Startup Profile Selection (Dynamic Teams) -->
+            <!-- 1. Startup Student Login -->
             <div id="startup-screen" class="app-screen active">
-                <div class="startup-content">
-                    <h1 class="welcome-text" style="color:white; text-shadow:0 0 10px rgba(0,0,0,0.8);">مرحباً بالأبطال! 🚀</h1>
-                    <p style="font-size:1.2rem; margin-bottom:20px; text-shadow:0 0 10px rgba(0,0,0,0.8);">أدخل بياناتك لتبدأ التدريب</p>
+                <div class="startup-content" style="background:rgba(15,23,42,0.95); padding:40px; border-radius:20px; border:2px solid #3b82f6; max-width:400px; margin:0 auto; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+                    <i class="fa-solid fa-user-shield" style="font-size:4rem; color:#3b82f6; margin-bottom:20px;"></i>
+                    <h1 class="welcome-text" style="color:white; margin-bottom:10px;">تسجيل الدخول الآمن</h1>
+                    <p style="font-size:1.1rem; color:#94a3b8; margin-bottom:30px;">أدخل كودك السري للبدء</p>
                     
-                    <input type="text" id="player-name" placeholder="اكتب اسمك هنا..." maxlength="15">
-                    
-                    <h3 style="margin-top:20px; margin-bottom:15px; text-shadow:0 0 10px rgba(0,0,0,0.8);">اختر فريقك:</h3>
-                    <div class="team-selection" id="dynamic-teams-container">
-                        <!-- Injected via JS from localStorage -->
+                    <div style="text-align:right; margin-bottom:15px;">
+                        <label style="color:white; font-weight:bold; display:block; margin-bottom:5px;">كود الطالب (Code):</label>
+                        <input type="text" id="student-code-input" placeholder="مثال: STD01" maxlength="10" style="width:100%; padding:15px; font-size:1.2rem; border-radius:10px; border:none; background:#1e293b; color:white; outline:none; text-align:left;" dir="ltr">
                     </div>
+                    
+                    <div style="text-align:right; margin-bottom:30px;">
+                        <label style="color:white; font-weight:bold; display:block; margin-bottom:5px;">كلمة المرور (Password):</label>
+                        <input type="password" id="student-pass-input" placeholder="مثال: 1234" maxlength="10" style="width:100%; padding:15px; font-size:1.2rem; border-radius:10px; border:none; background:#1e293b; color:white; outline:none; text-align:left;" dir="ltr">
+                    </div>
+                    
+                    <button onclick="studentLogin()" style="width:100%; padding:15px; font-size:1.4rem; font-weight:bold; background:linear-gradient(135deg, #3b82f6, #2563eb); color:white; border:none; border-radius:10px; cursor:pointer; box-shadow:0 4px 15px rgba(37,99,235,0.4);">
+                        دخول <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    </button>
+                    <p id="login-error-msg" style="color:#ef4444; margin-top:15px; display:none;">الكود أو كلمة المرور غير صحيحة!</p>
                 </div>
             </div>
 
@@ -81,7 +90,7 @@
                         <p class="subtitle">اختر تطبيقاً للتدريب</p>
                     </div>
                     <div class="score-display">
-                        نقاط الفريق: <span id="team-score-display">0</span> 🌟
+                        نقاطي: <span id="student-score-display">0</span> 🌟
                     </div>
                 </div>
                 
@@ -118,8 +127,8 @@
                         <span>المتصفح</span>
                     </div>
                     <div class="app-icon" onclick="openApp('email')">
-                        <div class="icon-bg" style="background:#ef4444;"><i class="fa-solid fa-envelope"></i></div>
-                        <span>البريد</span>
+                        <div class="icon-bg" style="background:#ef4444;"><i class="fa-solid fa-user-secret"></i></div>
+                        <span>محقق التصيد</span>
                     </div>
 
                     <!-- Row 2: New Premium Games -->
@@ -142,6 +151,52 @@
                     <div class="app-icon glow-app" onclick="openApp('selfie')">
                         <div class="icon-bg" style="background:linear-gradient(135deg,#be185d,#7c3aed);"><i class="fa-solid fa-mobile-screen"></i></div>
                         <span>السيلفي المشكلة</span>
+                    </div>
+
+                    <!-- Row 3: Day 2 Games -->
+                    <div class="app-icon glow-app day2-glow" onclick="openApp('day2')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#16a34a,#047857);"><i class="fa-solid fa-user-shield"></i></div>
+                        <span>أكاديمية اليوم 2</span>
+                    </div>
+                    <div class="app-icon glow-app day2-glow" onclick="openApp('permissions')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#ea580c,#9a3412);"><i class="fa-solid fa-key"></i></div>
+                        <span>حارس الأذونات</span>
+                    </div>
+                    <div class="app-icon glow-app day2-glow" onclick="openApp('mfa')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#2563eb,#1e3a8a);"><i class="fa-solid fa-lock"></i></div>
+                        <span>محاكي MFA</span>
+                    </div>
+
+                    <!-- Row 4: Advanced Games (Prep & Kids Mix) -->
+                    <div class="app-icon glow-app" onclick="openApp('firewall')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#e11d48,#9f1239);"><i class="fa-solid fa-fire-flame-curved"></i></div>
+                        <span>جدار الحماية</span>
+                    </div>
+                    <div class="app-icon glow-app" onclick="openApp('vpn')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#0284c7,#0369a1);"><i class="fa-solid fa-mask"></i></div>
+                        <span>نفق الـ VPN</span>
+                    </div>
+                    <div class="app-icon glow-app" onclick="openApp('social')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#db2777,#be185d);"><i class="fa-brands fa-instagram"></i></div>
+                        <span>خصوصيتي</span>
+                    </div>
+                    <div class="app-icon glow-app" onclick="openApp('loghunter')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#ca8a04,#854d0e);"><i class="fa-solid fa-paw"></i></div>
+                        <span>صائد الآثار</span>
+                    </div>
+
+                    <!-- Row 5: Crypto & Hack Simulators -->
+                    <div class="app-icon glow-app" onclick="openApp('cipher')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#4c1d95,#1e1b4b);"><i class="fa-solid fa-user-ninja"></i></div>
+                        <span>غرفة التشفير</span>
+                    </div>
+                    <div class="app-icon glow-app" onclick="openApp('cracksim')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#b91c1c,#450a0a);"><i class="fa-solid fa-skull-crossbones"></i></div>
+                        <span>اختراق الباسوورد</span>
+                    </div>
+                    <div class="app-icon glow-app" onclick="openApp('mfasort')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg,#0d9488,#422006);"><i class="fa-solid fa-layer-group"></i></div>
+                        <span>تصنيف MFA</span>
                     </div>
                 </div>
 
@@ -247,10 +302,10 @@
             <!-- App 6: Dynamic Email -->
             <div id="app-email" class="app-screen">
                 <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
-                <div class="app-header">
+                <div class="app-header" style="background:linear-gradient(135deg, #dc2626, #7f1d1d); color:white;">
                     <div class="progress-tracker" id="email-tracker"></div>
-                    <span>البريد</span>
-                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                    <span>محقق التصيد 🕵️‍♂️</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#fecaca;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
                 </div>
                 <div class="app-content-area">
                     <div style="max-width:700px; margin:0 auto; width:100%;">
@@ -297,6 +352,149 @@
                 
                 <!-- Dirty Footprint Overlay -->
                 <img src="assets/dirty_footprint.png" id="dirty-footprint-overlay" class="footprint-overlay">
+            </div>
+
+            <!-- NEW APP: Day 2 Academy (Privacy & Cookies) -->
+            <div id="app-day2" class="app-screen">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #16a34a, #047857); color:white;">
+                    <div class="progress-tracker" id="day2-tracker"></div>
+                    <span>اليوم الثاني: حراس الخصوصية</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#dcfce7;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area day2-theme">
+                    <!-- Dynamic Scenario Container -->
+                    <div id="day2-scenario-container" class="scenario-box">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+                <div id="day2-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW APP: Permissions Guard -->
+            <div id="app-permissions" class="app-screen permissions-theme">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #ea580c, #9a3412); color:white;">
+                    <div class="progress-tracker" id="permissions-tracker"></div>
+                    <span>حارس الأذونات</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#ffedd5;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area">
+                    <div id="permissions-container"></div>
+                </div>
+                <div id="permissions-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW APP: MFA Simulator -->
+            <div id="app-mfa" class="app-screen mfa-theme">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #2563eb, #1e3a8a); color:white;">
+                    <div class="progress-tracker" id="mfa-tracker"></div>
+                    <span>محاكي القفل المزدوج (MFA)</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#dbeafe;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area mfa-content">
+                    <div id="mfa-container"></div>
+                </div>
+                <div id="mfa-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW ADVANCED APP 1: Firewall Defender -->
+            <div id="app-firewall" class="app-screen firewall-theme" style="overflow:hidden; position:relative;">
+                <div class="status-bar" style="position:relative; z-index:10;"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #e11d48, #9f1239); color:white; position:relative; z-index:10;">
+                    <div class="progress-tracker" id="firewall-tracker"></div>
+                    <span>حارس جدار الحماية</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#ffe4e6;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" id="firewall-game-area" style="position:relative; height:calc(100% - 100px); padding:0; background:#0f172a;">
+                    <!-- Game elements injected via JS -->
+                </div>
+                <div id="firewall-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW ADVANCED APP 2: VPN Tunnel -->
+            <div id="app-vpn" class="app-screen vpn-theme">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #0284c7, #0369a1); color:white;">
+                    <div class="progress-tracker" id="vpn-tracker"></div>
+                    <span>نفق الـ VPN السري</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#e0f2fe;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area vpn-content-area" id="vpn-container">
+                    <!-- Game elements injected via JS -->
+                </div>
+                <div id="vpn-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW ADVANCED APP 3: Social Media Privacy -->
+            <div id="app-social" class="app-screen social-theme">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #db2777, #be185d); color:white;">
+                    <div class="progress-tracker" id="social-tracker"></div>
+                    <span>خصوصيتي في السوشيال ميديا</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#fce7f3;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" id="social-container" style="background:#f8fafc;">
+                    <!-- Game elements injected via JS -->
+                </div>
+                <div id="social-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW ADVANCED APP 4: Log Hunter -->
+            <div id="app-loghunter" class="app-screen loghunter-theme">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #ca8a04, #854d0e); color:white;">
+                    <div class="progress-tracker" id="loghunter-tracker"></div>
+                    <span>صائد الآثار (تتبع الكوكيز)</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#fef08a;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" id="loghunter-container" style="background:#0f172a; color:#10b981; font-family:monospace; padding:15px; position:relative; overflow:hidden;">
+                    <!-- Game elements injected via JS -->
+                </div>
+                <div id="loghunter-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW APP: Cipher Room -->
+            <div id="app-cipher" class="app-screen cipher-theme">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #4c1d95, #1e1b4b); color:white;">
+                    <div class="progress-tracker" id="cipher-tracker"></div>
+                    <span>غرفة التشفير (Caesar Cipher)</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#ddd6fe;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" id="cipher-container" style="background:#0f172a; color:#10b981;">
+                    <!-- Game elements injected via JS -->
+                </div>
+                <div id="cipher-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW APP: Password Cracking Simulator -->
+            <div id="app-cracksim" class="app-screen cracksim-theme">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #b91c1c, #450a0a); color:white;">
+                    <div class="progress-tracker" id="cracksim-tracker"></div>
+                    <span>محاكي اختراق الباسوورد</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#fecaca;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" id="cracksim-container" style="background:#1c1917; color:white;">
+                    <!-- Game elements injected via JS -->
+                </div>
+                <div id="cracksim-feedback" class="feedback-msg"></div>
+            </div>
+
+            <!-- NEW APP: MFA Classifier -->
+            <div id="app-mfasort" class="app-screen mfasort-theme">
+                <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
+                <div class="app-header" style="background:linear-gradient(135deg, #0d9488, #422006); color:white;">
+                    <div class="progress-tracker" id="mfasort-tracker"></div>
+                    <span>مثلث المصادقة المتعددة</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#ccfbf1;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" id="mfasort-container" style="background:#f0fdf4;">
+                    <!-- Game elements injected via JS -->
+                </div>
+                <div id="mfasort-feedback" class="feedback-msg"></div>
             </div>
 
             <!-- Certificate Screen -->

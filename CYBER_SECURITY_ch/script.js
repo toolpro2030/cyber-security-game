@@ -10,74 +10,119 @@ document.addEventListener('DOMContentLoaded', () => {
     loadTeamsToStartup();
 });
 
-// --- Profile & Grouping & Scoring ---
-let currentUser = { name: "بطل", teamId: null, teamName: "" };
-let teamsConfig = globalTeamsConfig;
+// --- Profile & Student Login & Scoring ---
+let currentUser = { name: "بطل", id: null };
 
-window.onTeamsUpdated = function(data) {
-    teamsConfig = data || {};
-    populateTeamsList();
-    updateLiveScore();
-};
+function studentLogin() {
+    const codeInput = document.getElementById('student-code-input').value.trim().toUpperCase();
+    const passInput = document.getElementById('student-pass-input').value.trim();
+    const errorMsg = document.getElementById('login-error-msg');
 
-function populateTeamsList() {
-    teamsConfig = globalTeamsConfig;
-    const container = document.getElementById('dynamic-teams-container');
-    container.innerHTML = '';
-    
-    const teamIds = Object.keys(teamsConfig);
-    if(teamIds.length === 0) {
-        container.innerHTML = `<p style="color:var(--warning);">لا توجد فرق مضافة. يرجى إضافتها من لوحة التحكم (الأدمن).</p>`;
+    if (codeInput === "" || passInput === "") {
+        errorMsg.innerText = "الرجاء إدخال الكود وكلمة المرور!";
+        errorMsg.style.display = 'block';
+        playSound('error');
         return;
     }
 
-    teamIds.forEach(id => {
-        const t = teamsConfig[id];
-        container.innerHTML += `
-            <div class="team-card" onclick="selectTeam('${id}', '${t.name}')">
-                <i class="fa-solid fa-users"></i>
-                ${t.name}
-            </div>
-        `;
+    // Check if student exists in Firebase and password matches
+    if (typeof db !== 'undefined') {
+        const studentRef = db.ref('students/' + codeInput);
+        studentRef.once('value').then((snapshot) => {
+            if (!snapshot.exists()) {
+                errorMsg.innerText = "هذا الكود غير موجود!";
+                errorMsg.style.display = 'block';
+                playSound('error');
+                return;
+            }
+            
+            const data = snapshot.val();
+            
+            if (data.isBlocked) {
+                errorMsg.innerText = "⚠️ حسابك موقوف مؤقتاً! راجع المعلم.";
+                errorMsg.style.display = 'block';
+                playSound('error');
+                return;
+            }
+
+            if (data.password !== passInput) {
+                errorMsg.innerText = "كلمة المرور غير صحيحة!";
+                errorMsg.style.display = 'block';
+                playSound('error');
+                return;
+            }
+
+            // Successful Login
+            playSound('click');
+            currentUser.id = codeInput;
+            currentUser.name = data.name;
+            
+            // Listen to live score updates
+            studentRef.child('totalScore').on('value', (s) => {
+                const score = s.val() || 0;
+                const scoreDisplay = document.getElementById('student-score-display');
+                if(scoreDisplay) scoreDisplay.innerText = score;
+            });
+
+            document.getElementById('greeting-text').innerText = `مرحباً يا ${currentUser.name}!`;
+            document.getElementById('startup-screen').classList.remove('active');
+            document.getElementById('home-screen').classList.add('active'); // Skip lock screen for now or add it later if needed
+            errorMsg.style.display = 'none';
+
+        }).catch((err) => {
+            errorMsg.innerText = "خطأ في الاتصال بالخادم!";
+            errorMsg.style.display = 'block';
+        });
+    } else {
+        errorMsg.innerText = "قاعدة البيانات غير متصلة!";
+        errorMsg.style.display = 'block';
+    }
+}
+
+// Universal function to update student stats per game
+function updateStudentStats(gameId, isCorrect, points) {
+    if (!currentUser.id || typeof db === 'undefined') return;
+    
+    const studentRef = db.ref('students/' + currentUser.id);
+    
+    studentRef.once('value').then((snapshot) => {
+        const data = snapshot.val();
+        if (!data) return;
+        
+        let newTotal = (data.totalScore || 0) + points;
+        let stats = data.stats || {};
+        
+        if(!stats[gameId]) {
+            stats[gameId] = { correct: 0, wrong: 0, score: 0 };
+        }
+        
+        if(isCorrect) {
+            stats[gameId].correct += 1;
+        } else {
+            stats[gameId].wrong += 1;
+        }
+        stats[gameId].score += points;
+        
+        studentRef.update({
+            totalScore: newTotal,
+            stats: stats
+        });
     });
 }
 
-function selectTeam(teamId, teamName) {
-    playSound('click');
-    const nameInput = document.getElementById('player-name').value.trim();
-    if (nameInput) currentUser.name = nameInput;
-    currentUser.teamId = teamId;
-    currentUser.teamName = teamName;
+// Global hook for showFeedback to automatically track stats if a gameId is passed
+window.showFeedback = function(gameId, msg, isSuccess) {
+    // Automatically track stats in Firebase
+    updateStudentStats(gameId, isSuccess, isSuccess ? 10 : 0);
     
-    document.getElementById('greeting-text').innerText = `مرحباً يا ${currentUser.name}!`;
-    updateScoreDisplay();
-    
-    document.getElementById('startup-screen').classList.remove('active');
-    document.getElementById('lock-screen').classList.add('active');
-}
-
-function addScore(isCorrect) {
-    if(!currentUser.teamId) return;
-    const teamData = teamsConfig[currentUser.teamId];
-    if(!teamData) return;
-
-    if(isCorrect) {
-        teamData.score += 10;
-        teamData.correct += 1;
-    } else {
-        teamData.score -= 5;
-        teamData.wrong += 1;
-    }
-    
-    db.ref('cyber_teams_config/' + currentUser.teamId).set(teamData);
-    updateScoreDisplay();
-}
-
-function updateScoreDisplay() {
-    if(!currentUser.teamId) return;
-    const team = teamsConfig[currentUser.teamId];
-    if(team) {
-        document.getElementById('team-score-display').innerText = team.score;
+    // UI logic for showFeedback:
+    const notification = document.getElementById('notification-banner');
+    const notifText = document.getElementById('notif-text');
+    if (notification && notifText) {
+        notifText.innerText = msg;
+        notification.style.backgroundColor = isSuccess ? '#10b981' : '#ef4444';
+        notification.classList.add('show');
+        setTimeout(() => notification.classList.remove('show'), 3000);
     }
 }
 
@@ -625,7 +670,7 @@ function showDirtyFootprint() {
     }, 2500);
 }
 
-// Hook into openApp for Day1 Initialization
+// Hook into openApp for App Initializations
 const originalOpenApp = openApp;
 openApp = function(appId) {
     originalOpenApp(appId);
@@ -639,6 +684,18 @@ openApp = function(appId) {
     if (appId === 'identity') initIdentity();
     if (appId === 'karim') initKarim();
     if (appId === 'selfie') initSelfie();
+    if (appId === 'day2') initDay2();
+    if (appId === 'permissions') initPermissions();
+    if (appId === 'mfa') initMFA();
+    if (appId === 'email') initPhishingGame();
+    if (appId === 'password') initPasswordGame();
+    if (appId === 'firewall') initFirewall();
+    if (appId === 'vpn') initVPN();
+    if (appId === 'social') initSocial();
+    if (appId === 'loghunter') initLogHunter();
+    if (appId === 'cipher') initCipher();
+    if (appId === 'cracksim') initCrackSim();
+    if (appId === 'mfasort') initMFASort();
 };
 
 // ============================
@@ -1154,4 +1211,792 @@ function showPollOnTablet(poll) {
     document.getElementById('notif-text').textContent = `📊 سؤال المعلم: ${poll.question}`;
     banner.classList.add('show');
     setTimeout(() => banner.classList.remove('show'), 8000);
+}
+
+// ============================
+// 🕵️‍♂️ PHISHING DETECTIVE (Day 2)
+// ============================
+const phishingScenarios = [
+    { sender: "admin@roblox-free.com", subject: "تحذير: إغلاق حسابك!", body: "سيتم إغلاق حسابك خلال 24 ساعة! أرسل كلمة المرور فوراً لتأكيد هويتك.", isPhishing: true, reason: "إلحاح شديد وطلب لكلمة المرور (الباسوورد)." },
+    { sender: "teacher@school.edu", subject: "موعد الاختبار", body: "تذكير: اختبار العلوم غداً الساعة 9 صباحاً. بالتوفيق.", isPhishing: false, reason: "المرسل معروف وموثوق ولا يطلب معلومات سرية." },
+    { sender: "prize@unknown-scam.net", subject: "مبروك ربحت آيفون 15!", body: "لقد ربحت الهاتف الجديد! اضغط على الرابط الغريب وأدخل بيانات بطاقتك البنكية.", isPhishing: true, reason: "عرض مبالغ فيه (جيد جداً لدرجة يصعب تصديقها) ويطلب بيانات مالية." },
+    { sender: "netflix-support@netfIix.com", subject: "تجديد الاشتراك", body: "فشل تجديد اشتراكك. الرجاء الدخول للرابط التالي (netfIix.com) وإدخال بطاقتك.", isPhishing: true, reason: "رابط غريب (احتيال في اسم الموقع netfIix بدلا من netflix)." },
+    { sender: "coach@sports-club.com", subject: "تدريب اليوم", body: "تم تأجيل تدريب كرة القدم اليوم إلى الساعة 5 مساءً بسبب الأمطار.", isPhishing: false, reason: "بريد عادي لا يحتوي على روابط غريبة أو طلب لمعلومات." },
+    { sender: "epic-games-support@vbucks-generator.xyz", subject: "10,000 V-Bucks مجاناً!", body: "لقد تم اختيارك كأفضل لاعب! ادخل حسابك وكلمة المرور لتحصل على الهدية.", isPhishing: true, reason: "طلب كلمة المرور من أجل هدية (طعم للاختراق)." },
+    { sender: "ahmad.friend@hacked-mail.com", subject: "مساعدة طارئة!", body: "أنا صديقك أحمد، لقد فقدت حقيبتي في الشارع، أرسل لي كارت شحن بـ 100 جنيه فوراً على هذا الرقم.", isPhishing: true, reason: "طلب أموال بشكل طارئ. قد يكون حساب صديقك مخترقاً (Social Engineering)." },
+    { sender: "library@school.edu", subject: "الكتب المستعارة", body: "عزيزي الطالب، يرجى إرجاع الكتب المستعارة للمكتبة قبل يوم الخميس. شكراً.", isPhishing: false, reason: "تذكير عادي من جهة موثوقة (المدرسة) ولا يطلب أي معلومات سرية أو أموال." },
+    { sender: "bank-alert@bank-eg-secure.com", subject: "تم إيقاف بطاقتك البنكية", body: "لقد قمنا بإيقاف بطاقتك. اضغط هنا فوراً وأدخل الرقم السري المكون من 4 أرقام لإعادة تفعيلها.", isPhishing: true, reason: "البنك الحقيقي لا يطلب الرقم السري (PIN) عبر الإيميل أو الرسائل." },
+    { sender: "no-reply@youtube.com", subject: "تحديث شروط الخدمة", body: "قمنا بتحديث شروط الخصوصية. يمكنك قراءتها من إعدادات حسابك في الموقع.", isPhishing: false, reason: "إشعار عام ولا يحتوي على روابط مشبوهة أو طلب لتسجيل الدخول الفوري." }
+];
+let phishingIndex = 0;
+let phishingTimer = 60;
+let phishingInterval = null;
+let phishingScore = 0;
+
+function initPhishingGame() {
+    phishingIndex = 0;
+    phishingScore = 0;
+    phishingTimer = 60;
+    document.getElementById('email-sender').innerHTML = `<h3>⏱️ الوقت المتبقي: <span id="phish-timer">60</span> ثانية</h3>`;
+    document.getElementById('email-subject').innerText = "استعد! لديك 60 ثانية لاكتشاف الرسائل المزيفة.";
+    document.getElementById('email-body').innerHTML = `<button class="start-btn" onclick="startPhishingRound()">ابدأ التحدي 🚀</button>`;
+    document.getElementById('email-btn-reply').style.display = 'none';
+}
+
+function startPhishingRound() {
+    document.getElementById('email-btn-reply').style.display = 'inline-block';
+    phishingInterval = setInterval(() => {
+        phishingTimer--;
+        document.getElementById('phish-timer').innerText = phishingTimer;
+        if(phishingTimer <= 0) {
+            clearInterval(phishingInterval);
+            endPhishingGame();
+        }
+    }, 1000);
+    renderPhishingEmail();
+}
+
+function renderPhishingEmail() {
+    if(phishingIndex >= phishingScenarios.length) {
+        clearInterval(phishingInterval);
+        endPhishingGame();
+        return;
+    }
+    const sc = phishingScenarios[phishingIndex];
+    document.getElementById('email-sender').innerHTML = `<strong>من:</strong> <span style="color:#ef4444;">${sc.sender}</span>`;
+    document.getElementById('email-subject').innerText = `الموضوع: ${sc.subject}`;
+    document.getElementById('email-body').innerText = sc.body;
+}
+
+function handleEmail(isReport) {
+    if(phishingTimer <= 0 || phishingIndex >= phishingScenarios.length) return;
+    const sc = phishingScenarios[phishingIndex];
+    if (sc.isPhishing) {
+        if (isReport) {
+            showFeedback('email', `✅ أحسنت! تصيد. السبب: ${sc.reason}`, true);
+            phishingScore++;
+        } else {
+            showFeedback('email', `❌ خطأ! هذه رسالة احتيال. السبب: ${sc.reason}`, false);
+        }
+    } else {
+        if (isReport) {
+            showFeedback('email', `❌ خطأ! هذه رسالة آمنة تماماً.`, false);
+        } else {
+            showFeedback('email', `✅ رائع! ميزت الرسالة الآمنة.`, true);
+            phishingScore++;
+        }
+    }
+    phishingIndex++;
+    setTimeout(renderPhishingEmail, 2000);
+}
+
+function endPhishingGame() {
+    document.getElementById('email-sender').innerText = "انتهى الوقت!";
+    document.getElementById('email-subject').innerText = "النتيجة النهائية";
+    document.getElementById('email-body').innerHTML = `<h2 style="color:var(--primary); text-align:center;">اكتشفت ${phishingScore} من ${phishingScenarios.length} بنجاح! 🛡️</h2>`;
+    document.getElementById('email-btn-reply').style.display = 'none';
+    if(phishingScore === phishingScenarios.length) playSound('win');
+    setTimeout(goHome, 4000);
+}
+
+// ============================
+// 🗝️ PASSWORD BUILDER RACE
+// ============================
+function initPasswordGame() {
+    document.getElementById('pwd-box').innerText = '';
+    const kb = document.getElementById('pwd-keyboard-container');
+    kb.innerHTML = `
+        <input type="text" id="pwd-input-field" placeholder="اكتب الباسوورد هنا..." style="width:100%; padding:15px; font-size:1.5rem; border-radius:10px; border:2px solid #ccc; text-align:left; margin-bottom:20px;" oninput="validatePwdLive()">
+        <div style="text-align:right; font-size:1.1rem; line-height:1.8;">
+            <div id="req-len">❌ 8 أحرف على الأقل</div>
+            <div id="req-up">❌ حرف كبير (A-Z)</div>
+            <div id="req-low">❌ حرف صغير (a-z)</div>
+            <div id="req-num">❌ رقم (0-9)</div>
+            <div id="req-sym">❌ رمز خاص (!@#$%^&*)</div>
+        </div>
+    `;
+    document.querySelector('.create-acc-btn').onclick = checkPasswordRace;
+}
+
+function validatePwdLive() {
+    const val = document.getElementById('pwd-input-field').value;
+    updateReq('req-len', val.length >= 8);
+    updateReq('req-up', /[A-Z]/.test(val));
+    updateReq('req-low', /[a-z]/.test(val));
+    updateReq('req-num', /[0-9]/.test(val));
+    updateReq('req-sym', /[!@#$%^&*(),.?":{}|<>]/.test(val));
+}
+
+function updateReq(id, isMet) {
+    const el = document.getElementById(id);
+    if(isMet) { el.innerHTML = el.innerHTML.replace('❌', '✅'); el.style.color = '#10b981'; }
+    else { el.innerHTML = el.innerHTML.replace('✅', '❌'); el.style.color = '#ef4444'; }
+}
+
+function checkPasswordRace() {
+    const val = document.getElementById('pwd-input-field').value;
+    if(val.length >= 8 && /[A-Z]/.test(val) && /[a-z]/.test(val) && /[0-9]/.test(val) && /[!@#$%^&*(),.?":{}|<>]/.test(val)) {
+        showFeedback('password', 'أحسنت! باسوورد قوي جداً لا يمكن اختراقه! 🛡️', true);
+        setTimeout(goHome, 3000);
+    } else {
+        showFeedback('password', 'الباسوورد ضعيف! تأكد من استيفاء جميع الشروط. ❌', false);
+    }
+}
+
+// ============================
+// 🍪 DAY 2 ACADEMY (Cookies Sorter)
+// ============================
+const day2Cookies = [
+    { text: "Session Cookies (مؤقتة ومفيدة)", isSafe: true },
+    { text: "Third-Party Cookies (تتبع إعلاني)", isSafe: false },
+    { text: "تفعيل Private Mode (المتصفح الخفي)", isSafe: true },
+    { text: "الضغط على 'قبول كل الكوكيز' دائماً", isSafe: false },
+    { text: "مسح Cache المتصفح بانتظام", isSafe: true }
+];
+let day2CookieIdx = 0;
+
+function initDay2() {
+    day2CookieIdx = 0;
+    renderDay2Scenario();
+}
+
+function renderDay2Scenario() {
+    const container = document.getElementById('day2-scenario-container');
+    if(day2CookieIdx >= day2Cookies.length) {
+        container.innerHTML = `<h2 style="color:#10b981; text-align:center;">أتممت فرز الكوكيز! أنت خبير خصوصية! 🍪✨</h2>`;
+        setTimeout(goHome, 3000);
+        return;
+    }
+    const c = day2Cookies[day2CookieIdx];
+    container.innerHTML = `
+        <h2 style="text-align:center; font-size:1.8rem; margin-bottom:20px;">آمن (أخضر) أم خطر (أحمر)؟</h2>
+        <div class="sort-card" style="font-size:1.5rem; padding:30px; background:#fff; border:3px solid #ccc; border-radius:15px; margin-bottom:20px;">${c.text}</div>
+        <div class="sort-actions" style="display:flex; gap:15px; justify-content:center;">
+            <button onclick="sortCookie(true)" style="padding:15px 30px; background:#10b981; color:white; font-size:1.3rem; border:none; border-radius:10px; cursor:pointer;">آمن 🟢</button>
+            <button onclick="sortCookie(false)" style="padding:15px 30px; background:#ef4444; color:white; font-size:1.3rem; border:none; border-radius:10px; cursor:pointer;">خطر 🔴</button>
+        </div>
+    `;
+}
+
+function sortCookie(isSafeClicked) {
+    const c = day2Cookies[day2CookieIdx];
+    if(isSafeClicked === c.isSafe) {
+        showFeedback('day2', 'إجابة صحيحة! بطل الخصوصية!', true);
+        day2CookieIdx++;
+        setTimeout(renderDay2Scenario, 1500);
+    } else {
+        showFeedback('day2', 'خطأ! راجع معلوماتك عن الكوكيز.', false);
+    }
+}
+
+// ============================
+// 📱 APP PERMISSIONS GUARD
+// ============================
+const permissionApps = [
+    { app: "آلة حاسبة 🧮", req: "تطلب إذن (تحديد الموقع Location)", isSafe: false, reason: "الآلة الحاسبة لا تحتاج لموقعك لتعمل! هذا تتبع غير مبرر." },
+    { app: "تطبيق الخرائط 🗺️", req: "يطلب إذن (تحديد الموقع Location)", isSafe: true, reason: "الخرائط تحتاج لموقعك لتدلك على الطريق." },
+    { app: "تطبيق الكشاف 🔦", req: "يطلب إذن (جهات الاتصال Contacts)", isSafe: false, reason: "الكشاف لتشغيل الضوء فقط، لماذا يحتاج للوصول لأسماء أصدقائك؟" },
+    { app: "تطبيق مكالمات فيديو 🎥", req: "يطلب إذن (الكاميرا Camera)", isSafe: true, reason: "الكاميرا ضرورية لإجراء مكالمة فيديو." },
+    { app: "لعبة سباق سيارات 🏎️", req: "تطلب إذن (الميكروفون Microphone)", isSafe: false, reason: "لعبة سباق سيارات فردية لا تحتاج لتسجيل صوتك! قد يكون تطبيق تجسس." },
+    { app: "تطبيق توصيل طلبات 🍔", req: "يطلب إذن (تحديد الموقع Location)", isSafe: true, reason: "التطبيق يحتاج موقعك ليوصل الطعام إليك بدقة." },
+    { app: "تطبيق تعديل الصور 🖼️", req: "يطلب إذن (مكتبة الصور Photos)", isSafe: true, reason: "بدون إذن للصور، كيف سيقوم التطبيق بتعديلها؟" },
+    { app: "لوحة مفاتيح مزخرفة ⌨️", req: "تطلب إذن (قراءة كل ما تكتبه All Text)", isSafe: false, reason: "خطر جداً! قد يقوم بتسجيل كلمات المرور (Keylogger)." }
+];
+let permIdx = 0;
+
+function initPermissions() {
+    permIdx = 0;
+    renderPermissionApp();
+}
+
+function renderPermissionApp() {
+    const container = document.getElementById('permissions-container');
+    if(permIdx >= permissionApps.length) {
+        container.innerHTML = `<h2 style="color:#ea580c; text-align:center;">أتممت فحص التطبيقات! أنت حارس ممتاز! 🛡️</h2>`;
+        setTimeout(goHome, 3000);
+        return;
+    }
+    const app = permissionApps[permIdx];
+    container.innerHTML = `
+        <div style="background:white; padding:30px; border-radius:20px; text-align:center; box-shadow:0 10px 20px rgba(0,0,0,0.1);">
+            <h1 style="font-size:2.5rem; margin-bottom:10px;">${app.app}</h1>
+            <h3 style="color:#475569; margin-bottom:30px;">${app.req}</h3>
+            <div style="display:flex; gap:20px; justify-content:center;">
+                <button onclick="handlePermission(true)" style="padding:15px 30px; background:#10b981; color:white; font-size:1.3rem; border:none; border-radius:10px; cursor:pointer;">السماح (موافق) ✅</button>
+                <button onclick="handlePermission(false)" style="padding:15px 30px; background:#ef4444; color:white; font-size:1.3rem; border:none; border-radius:10px; cursor:pointer;">الرفض (بلوك) ❌</button>
+            </div>
+        </div>
+    `;
+}
+
+function handlePermission(isAllow) {
+    const app = permissionApps[permIdx];
+    if(isAllow === app.isSafe) {
+        showFeedback('permissions', `صحيح! ${app.reason}`, true);
+        permIdx++;
+        setTimeout(renderPermissionApp, 3000);
+    } else {
+        showFeedback('permissions', `خطأ! فكر جيداً. ${app.reason}`, false);
+    }
+}
+
+// ============================
+// 🔒 MFA SIMULATOR
+// ============================
+let mfaStage = 0;
+function initMFA() {
+    mfaStage = 0;
+    renderMFA();
+}
+
+function renderMFA() {
+    const container = document.getElementById('mfa-container');
+    if(mfaStage === 0) {
+        container.innerHTML = `
+            <h2 style="text-align:center; margin-bottom:20px;">المستوى 1: كلمة مرور فقط (بدون MFA)</h2>
+            <div style="background:#fef2f2; border:3px solid #ef4444; padding:20px; border-radius:15px; text-align:center;">
+                <i class="fa-solid fa-user-secret" style="font-size:4rem; color:#ef4444; margin-bottom:10px;"></i>
+                <p style="font-size:1.2rem; font-weight:bold;">الهاكر سرق باسووردك (Password123)!</p>
+                <button onclick="mfaStage++; renderMFA()" style="margin-top:20px; padding:10px 20px; background:#333; color:white; border:none; border-radius:8px; cursor:pointer;">ماذا يحدث الآن؟</button>
+            </div>
+        `;
+    } else if(mfaStage === 1) {
+        playSound('error');
+        container.innerHTML = `
+            <div style="text-align:center; color:#ef4444;">
+                <i class="fa-solid fa-lock-open" style="font-size:5rem; margin-bottom:15px;"></i>
+                <h2>تم اختراق الحساب! 🔓</h2>
+                <p style="font-size:1.2rem;">لأنه لم يكن هناك قفل ثانٍ يحمي الحساب.</p>
+                <button onclick="mfaStage++; renderMFA()" style="margin-top:20px; padding:15px 30px; background:#2563eb; color:white; border:none; border-radius:8px; cursor:pointer;">تفعيل MFA (القفل المزدوج)</button>
+            </div>
+        `;
+    } else if(mfaStage === 2) {
+        container.innerHTML = `
+            <h2 style="text-align:center; margin-bottom:20px;">المستوى 2: تفعيل MFA (الباسوورد + كود الهاتف)</h2>
+            <div style="background:#fef2f2; border:3px solid #ef4444; padding:20px; border-radius:15px; text-align:center;">
+                <i class="fa-solid fa-user-secret" style="font-size:4rem; color:#ef4444; margin-bottom:10px;"></i>
+                <p style="font-size:1.2rem; font-weight:bold;">الهاكر يحاول الدخول بالباسوورد المسروق!</p>
+                <button onclick="mfaStage++; renderMFA()" style="margin-top:20px; padding:10px 20px; background:#333; color:white; border:none; border-radius:8px; cursor:pointer;">ماذا سيحدث؟</button>
+            </div>
+        `;
+    } else if(mfaStage === 3) {
+        playSound('notification');
+        container.innerHTML = `
+            <div style="text-align:center; color:#10b981;">
+                <div style="background:#1e293b; color:white; width:200px; margin:0 auto; padding:20px; border-radius:15px; border:4px solid #333; margin-bottom:20px;">
+                    📱 <strong>رسالة جديدة</strong><br><br>رمز التحقق الخاص بك هو:<br><span style="font-size:2rem; font-weight:bold; color:#fbbf24;">9942</span>
+                </div>
+                <h2>الهاكر توقف! 🛑</h2>
+                <p style="font-size:1.2rem;">النظام طلب الكود الذي وصل إلى هاتفك، والهاكر لا يملك هاتفك!</p>
+                <button onclick="showFeedback('mfa', 'رائع! MFA هو أفضل حماية لحساباتك!', true); setTimeout(goHome, 3000);" style="margin-top:20px; padding:15px 30px; background:#10b981; color:white; border:none; border-radius:8px; cursor:pointer;">أنا محمي الآن 🛡️</button>
+            </div>
+        `;
+    }
+}
+
+// ============================
+// 🔥 FIREWALL DEFENDER
+// ============================
+let firewallScore = 0;
+let firewallInterval = null;
+let firewallSpawns = 0;
+const FIREWALL_TOTAL = 15; // Total items to spawn
+
+function initFirewall() {
+    firewallScore = 0;
+    firewallSpawns = 0;
+    document.getElementById('firewall-game-area').innerHTML = `
+        <div id="firewall-base" style="position:absolute; bottom:0; left:0; width:100%; height:50px; background:linear-gradient(to top, #10b981, transparent); border-top:3px solid #10b981; z-index:1;"></div>
+        <h2 style="position:absolute; top:10px; right:10px; color:white; z-index:2;">النقاط: <span id="firewall-score">0</span></h2>
+        <div id="firewall-start-screen" style="position:absolute; inset:0; display:flex; justify-content:center; align-items:center; background:rgba(0,0,0,0.8); z-index:100; flex-direction:column;">
+            <h2 style="color:white; margin-bottom:20px;">اضغط على الفيروسات 🔴 لتدميرها واترك الملفات الآمنة 🟢 تعبر!</h2>
+            <button onclick="startFirewallGame()" style="padding:15px 30px; font-size:1.5rem; background:#e11d48; color:white; border:none; border-radius:10px; cursor:pointer;">ابدأ الدفاع!</button>
+        </div>
+    `;
+}
+
+function startFirewallGame() {
+    document.getElementById('firewall-start-screen').style.display = 'none';
+    firewallInterval = setInterval(spawnFirewallItem, 1000);
+}
+
+function spawnFirewallItem() {
+    if(firewallSpawns >= FIREWALL_TOTAL) {
+        clearInterval(firewallInterval);
+        setTimeout(endFirewallGame, 4000); // Wait for last items to fall
+        return;
+    }
+    firewallSpawns++;
+    const area = document.getElementById('firewall-game-area');
+    const isDanger = Math.random() > 0.4;
+    const icons = isDanger ? ['fa-bug', 'fa-skull', 'fa-biohazard'] : ['fa-file-pdf', 'fa-image', 'fa-envelope'];
+    const colors = isDanger ? ['#ef4444', '#dc2626'] : ['#10b981', '#059669'];
+    
+    const el = document.createElement('div');
+    el.className = 'firewall-item';
+    el.innerHTML = `<i class="fa-solid ${icons[Math.floor(Math.random()*icons.length)]}"></i>`;
+    el.style.left = Math.floor(Math.random() * 80) + 10 + '%';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.dataset.danger = isDanger;
+    
+    el.onclick = function() {
+        if(isDanger) {
+            playSound('click');
+            firewallScore += 10;
+            document.getElementById('firewall-score').innerText = firewallScore;
+            el.innerHTML = '💥';
+            el.style.background = 'transparent';
+            el.style.transform = 'scale(1.5)';
+            setTimeout(() => el.remove(), 200);
+        } else {
+            playSound('error');
+            firewallScore -= 5;
+            document.getElementById('firewall-score').innerText = firewallScore;
+            el.style.border = '3px solid red';
+        }
+    };
+    
+    area.appendChild(el);
+    
+    // Animation
+    let pos = -50;
+    const fallInterval = setInterval(() => {
+        if(!el.isConnected) { clearInterval(fallInterval); return; }
+        pos += 2 + (firewallSpawns * 0.1); // gets faster
+        el.style.top = pos + 'px';
+        
+        if(pos > area.clientHeight - 60) {
+            clearInterval(fallInterval);
+            if(isDanger && el.innerHTML !== '💥') {
+                playSound('error'); // Hit base!
+                document.getElementById('firewall-base').style.borderTop = '3px solid #ef4444';
+                setTimeout(()=>document.getElementById('firewall-base').style.borderTop = '3px solid #10b981', 300);
+                firewallScore -= 10;
+                document.getElementById('firewall-score').innerText = firewallScore;
+            }
+            el.remove();
+        }
+    }, 20);
+}
+
+function endFirewallGame() {
+    showFeedback('firewall', `انتهى الهجوم! جمعت ${firewallScore} نقطة كحارس جدار حماية. 🛡️`, firewallScore > 0);
+    setTimeout(goHome, 3000);
+}
+
+// ============================
+// 🚇 VPN TUNNEL GAME
+// ============================
+const vpnLocations = [
+    { name: "مقهى مجاني (Free WiFi)", isPublic: true },
+    { name: "شبكة المنزل المغلقة", isPublic: false },
+    { name: "مطار دولي (Open Net)", isPublic: true },
+    { name: "شبكة واي فاي المطار بكلمة مرور!", isPublic: true }, // Tricky one
+    { name: "بيانات الهاتف (4G/5G)", isPublic: false },
+    { name: "نقطة اتصال هاتف صديقك (Hotspot)", isPublic: false },
+    { name: "واي فاي الفندق المشترك", isPublic: true }
+];
+let vpnIndex = 0;
+
+function initVPN() {
+    vpnIndex = 0;
+    renderVPNTunnel();
+}
+
+function renderVPNTunnel() {
+    const container = document.getElementById('vpn-container');
+    if(vpnIndex >= vpnLocations.length) {
+        showFeedback('vpn', 'ممتاز! لقد عرفت متى تستخدم الـ VPN وكيف تحمي نفسك. 🛡️', true);
+        setTimeout(goHome, 3000);
+        return;
+    }
+    
+    const loc = vpnLocations[vpnIndex];
+    container.innerHTML = `
+        <div style="text-align:center; padding:20px;">
+            <h2 style="font-size:2rem; margin-bottom:10px;">أنت الآن متصل بشبكة:</h2>
+            <div style="background:white; color:#0f172a; padding:20px; font-size:1.8rem; border-radius:15px; border:3px solid #0284c7; display:inline-block; margin-bottom:30px;">
+                <i class="fa-solid ${loc.isPublic ? 'fa-wifi' : 'fa-house-signal'}" style="color:${loc.isPublic ? '#ef4444' : '#10b981'};"></i> ${loc.name}
+            </div>
+            
+            <div class="vpn-tunnel" id="vpn-tunnel-visual">
+                <i class="fa-solid fa-user-secret hacker-threat" id="hacker-threat"></i>
+                <div class="user-data">أنت</div>
+            </div>
+            
+            <div style="margin-top:30px; display:flex; justify-content:center; gap:20px;">
+                <button onclick="toggleVPN(true, ${loc.isPublic})" style="padding:15px 30px; font-size:1.5rem; background:#0284c7; color:white; border:none; border-radius:10px; cursor:pointer;">تشغيل VPN 🔒</button>
+                <button onclick="toggleVPN(false, ${loc.isPublic})" style="padding:15px 30px; font-size:1.5rem; background:#64748b; color:white; border:none; border-radius:10px; cursor:pointer;">بدون VPN 🌐</button>
+            </div>
+        </div>
+    `;
+}
+
+function toggleVPN(turnedOn, isPublicLocation) {
+    const tunnel = document.getElementById('vpn-tunnel-visual');
+    const hacker = document.getElementById('hacker-threat');
+    
+    if(turnedOn) {
+        playSound('click');
+        tunnel.classList.add('vpn-active');
+    } else {
+        tunnel.classList.remove('vpn-active');
+    }
+    
+    setTimeout(() => {
+        if(isPublicLocation && !turnedOn) {
+            playSound('error');
+            hacker.style.transform = "translate(-50%, -50%) scale(2)";
+            hacker.style.color = "#ef4444";
+            showFeedback('vpn', 'خطأ! الشبكة عامة وبياناتك مكشوفة للهاكرز! ❌', false);
+        } else if(isPublicLocation && turnedOn) {
+            playSound('win');
+            hacker.style.opacity = "0";
+            showFeedback('vpn', 'بطل! الـ VPN يحميك في الشبكات العامة. ✅', true);
+        } else if(!isPublicLocation && turnedOn) {
+            playSound('click');
+            showFeedback('vpn', 'جيد! حماية إضافية، رغم أن الشبكة المنزلية آمنة. ✅', true);
+        } else {
+            playSound('click');
+            showFeedback('vpn', 'آمن! الشبكة المنزلية مشفرة بكلمة مرور. ✅', true);
+        }
+        
+        vpnIndex++;
+        setTimeout(renderVPNTunnel, 2500);
+    }, 500);
+}
+
+// ============================
+// 📱 SOCIAL MEDIA PRIVACY
+// ============================
+function initSocial() {
+    const container = document.getElementById('social-container');
+    container.innerHTML = `
+        <div style="max-width:500px; margin:0 auto; background:white; border-radius:20px; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.1); border:1px solid #e2e8f0;">
+            <div style="padding:20px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; gap:20px;">
+                <img src="assets/kid_photo.png" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
+                <div>
+                    <h2 style="margin:0; color:#0f172a;">@Ahmad_Gamer</h2>
+                    <p style="margin:5px 0 0; color:#64748b;">أحب الألعاب | <span id="social-bio-phone" onclick="fixSocial('phone')" style="color:#ef4444; cursor:pointer; font-weight:bold; text-decoration:underline;">01012345678</span></p>
+                </div>
+            </div>
+            
+            <div style="padding:20px; background:#f8fafc;">
+                <h3 style="margin-bottom:15px; color:#334155;">إعدادات الخصوصية (اضغط لتغييرها)</h3>
+                
+                <div class="social-setting" onclick="fixSocial('public')" id="social-set-public">
+                    <div>
+                        <strong>حالة الحساب</strong>
+                        <p style="margin:0; font-size:0.9rem;">عام (Public) 🌍</p>
+                    </div>
+                    <i class="fa-solid fa-unlock text-danger"></i>
+                </div>
+                
+                <div class="social-setting" onclick="fixSocial('location')" id="social-set-location">
+                    <div>
+                        <strong>تحديد الموقع</strong>
+                        <p style="margin:0; font-size:0.9rem;">مفعل دائماً 📍</p>
+                    </div>
+                    <i class="fa-solid fa-map-pin text-danger"></i>
+                </div>
+                
+                <div class="social-setting" onclick="fixSocial('tags')" id="social-set-tags">
+                    <div>
+                        <strong>من يمكنه الإشارة إليّ (Tags)</strong>
+                        <p style="margin:0; font-size:0.9rem;">الجميع 👥</p>
+                    </div>
+                    <i class="fa-solid fa-at text-danger"></i>
+                </div>
+            </div>
+            
+            <div style="padding:20px; text-align:center;">
+                <button onclick="checkSocial()" style="padding:15px 30px; font-size:1.2rem; background:#be185d; color:white; border:none; border-radius:10px; cursor:pointer; width:100%;">فحص الحساب 🛡️</button>
+            </div>
+        </div>
+    `;
+}
+
+let socialFixes = { phone: false, public: false, location: false, tags: false };
+
+function fixSocial(type) {
+    playSound('click');
+    if(type === 'phone') {
+        document.getElementById('social-bio-phone').innerText = "[رقم مخفي]";
+        document.getElementById('social-bio-phone').style.color = '#10b981';
+        document.getElementById('social-bio-phone').style.textDecoration = 'none';
+        socialFixes.phone = true;
+    }
+    if(type === 'public') {
+        document.getElementById('social-set-public').innerHTML = `
+            <div><strong>حالة الحساب</strong><p style="margin:0; font-size:0.9rem;">خاص (Private) 🔒</p></div><i class="fa-solid fa-lock" style="color:#10b981;"></i>
+        `;
+        socialFixes.public = true;
+    }
+    if(type === 'location') {
+        document.getElementById('social-set-location').innerHTML = `
+            <div><strong>تحديد الموقع</strong><p style="margin:0; font-size:0.9rem;">مغلق 🚫</p></div><i class="fa-solid fa-map-pin" style="color:#10b981;"></i>
+        `;
+        socialFixes.location = true;
+    }
+    if(type === 'tags') {
+        document.getElementById('social-set-tags').innerHTML = `
+            <div><strong>من يمكنه الإشارة إليّ (Tags)</strong><p style="margin:0; font-size:0.9rem;">الأصدقاء فقط 🤝</p></div><i class="fa-solid fa-user-check" style="color:#10b981;"></i>
+        `;
+        socialFixes.tags = true;
+    }
+}
+
+function checkSocial() {
+    if(socialFixes.phone && socialFixes.public && socialFixes.location && socialFixes.tags) {
+        showFeedback('social', 'بطل! حسابك الآن درع منيع ضد التتبع والهاكرز! 🛡️✅', true);
+        setTimeout(goHome, 3000);
+    } else {
+        showFeedback('social', 'هناك ثغرات! ابحث عن الأماكن الحمراء واضغط عليها لتغييرها. ❌', false);
+    }
+}
+
+// ============================
+// 🐾 LOG HUNTER
+// ============================
+function initLogHunter() {
+    const container = document.getElementById('loghunter-container');
+    container.innerHTML = `
+        <h2 style="text-align:center; color:#fef08a; margin-bottom:20px;">ابحث عن 3 ملفات تتبع (Cookies) خبيثة مخفية في هذا الكود! 🔍</h2>
+        <div id="log-text" style="font-size:1.2rem; line-height:2; text-align:left; direction:ltr;">
+            [INFO] System initialized at 10:00:00<br>
+            [LOG] Loading user preferences... OK<br>
+            [NETWORK] Connected to server 192.168.1.1<br>
+            [DATA] <span class="hidden-tracker" onclick="catchTracker(this)">Third_Party_Cookie_Ad_Tracker</span> loaded successfully.<br>
+            [RENDER] Screen resolution 1920x1080<br>
+            [CACHE] Browser cache cleared at 09:00:00<br>
+            [WARNING] <span class="hidden-tracker" onclick="catchTracker(this)">Location_Spy_Cookie_Active</span> transmitting data.<br>
+            [INFO] User logged in safely.<br>
+            [SYS] Memory usage at 45%<br>
+            [ERROR] <span class="hidden-tracker" onclick="catchTracker(this)">Social_Media_Profile_Tracker</span> unauthorized access blocked.<br>
+            [LOG] Session closed.
+        </div>
+    `;
+    document.querySelectorAll('.hidden-tracker').forEach(el => el.dataset.caught = "false");
+}
+
+let trackersCaught = 0;
+function catchTracker(el) {
+    if(el.dataset.caught === "true") return;
+    playSound('win');
+    el.dataset.caught = "true";
+    el.style.background = '#ef4444';
+    el.style.color = 'white';
+    el.innerText = "[تم مسح التتبع 🗑️]";
+    trackersCaught++;
+    
+    if(trackersCaught >= 3) {
+        showFeedback('loghunter', 'أحسنت يا صائد الآثار! قمت بتنظيف الجهاز من التتبع! 🕵️‍♂️✨', true);
+        setTimeout(goHome, 3000);
+    }
+}
+
+// ============================
+// 🕵️‍♀️ CIPHER ROOM (Caesar Cipher)
+// ============================
+const cipherCases = [
+    { type: 'encrypt', key: 2, original: 'STUDENT', expected: 'UVWFGPV', hint: 'قم بتشفير الكلمة بزيادة حرفين (K=2)' },
+    { type: 'decrypt', key: -4, original: 'WIGVIX GSHI', expected: 'SECRET CODE', hint: 'فك التشفير بإنقاص 4 أحرف (K=4 لفك التشفير)' },
+    { type: 'decrypt', key: -5, original: 'JSHWDUYNTS NX LWJFY', expected: 'ENCRYPTION IS GREAT', hint: 'فك التشفير بإنقاص 5 أحرف (K=5 لفك التشفير)' },
+    { type: 'encrypt', key: 3, original: 'HACKER', expected: 'KDFNHU', hint: 'قم بتشفير الكلمة بزيادة 3 أحرف (K=3)' },
+    { type: 'decrypt', key: -3, original: 'KHOOR', expected: 'HELLO', hint: 'كما في المنهج! فك التشفير بإنقاص 3 أحرف' },
+    { type: 'encrypt', key: 1, original: 'CYBER', expected: 'DZCFS', hint: 'تشفير سريع: زيادة حرف واحد فقط (K=1)' },
+    { type: 'decrypt', key: -2, original: 'XKTWU', expected: 'VIRUS', hint: 'ما هو هذا الملف الخطير؟ انقص حرفين (K=2 لفك التشفير)' },
+    { type: 'encrypt', key: 5, original: 'EGYPT', expected: 'JLDUY', hint: 'شفّر اسم وطنك بزيادة 5 أحرف (K=5)' }
+];
+let cipherIdx = 0;
+
+function initCipher() {
+    cipherIdx = 0;
+    renderCipher();
+}
+
+function renderCipher() {
+    const container = document.getElementById('cipher-container');
+    if(cipherIdx >= cipherCases.length) {
+        showFeedback('cipher', 'أنت عبقري تشفير حقيقي! 🕵️‍♀️✨', true);
+        setTimeout(goHome, 3000);
+        return;
+    }
+    const c = cipherCases[cipherIdx];
+    container.innerHTML = `
+        <div style="max-width:600px; margin:0 auto; text-align:center;">
+            <h2 style="font-size:2rem; margin-bottom:10px;">${c.type === 'encrypt' ? '🔒 قم بتشفير الرسالة' : '🔓 قم بفك التشفير'}</h2>
+            <p style="color:#fef08a; font-size:1.2rem; margin-bottom:30px;">${c.hint}</p>
+            
+            <div style="background:#1e293b; padding:20px; border-radius:15px; font-size:2rem; letter-spacing:5px; font-family:monospace; margin-bottom:30px; border:2px solid #10b981;">
+                ${c.original}
+            </div>
+            
+            <input type="text" id="cipher-input" placeholder="اكتب النتيجة هنا (أحرف إنجليزية كبيرة)..." style="width:100%; padding:15px; font-size:1.5rem; text-align:center; text-transform:uppercase; border-radius:10px; border:none; margin-bottom:20px; outline:none;">
+            
+            <button onclick="checkCipher()" style="padding:15px 40px; font-size:1.5rem; background:#10b981; color:white; border:none; border-radius:10px; cursor:pointer;">إرسال الرمز 🚀</button>
+        </div>
+    `;
+}
+
+function checkCipher() {
+    const val = document.getElementById('cipher-input').value.toUpperCase().trim();
+    const expected = cipherCases[cipherIdx].expected.replace(/\s+/g, '');
+    const userVal = val.replace(/\s+/g, '');
+    
+    if(userVal === expected) {
+        playSound('win');
+        showFeedback('cipher', 'إجابة صحيحة! تم فك الرمز بنجاح ✅', true);
+        cipherIdx++;
+        setTimeout(renderCipher, 2500);
+    } else {
+        playSound('error');
+        showFeedback('cipher', 'الشفرة غير صحيحة! جرب مجدداً ❌', false);
+    }
+}
+
+// ============================
+// 💀 PASSWORD CRACKING SIMULATOR
+// ============================
+function initCrackSim() {
+    const container = document.getElementById('cracksim-container');
+    container.innerHTML = `
+        <div style="max-width:500px; margin:0 auto; text-align:center;">
+            <h2 style="font-size:2rem; margin-bottom:10px; color:#ef4444;">هاكر "HackBot 3000" مستعد لاختراقك!</h2>
+            <p style="color:#a8a29e; font-size:1.2rem; margin-bottom:30px;">أدخل باسوورد لترى كم من الوقت سيستغرق الهاكر في كسره.</p>
+            
+            <input type="text" id="cracksim-input" placeholder="اكتب باسوورد للتجربة..." style="width:100%; padding:15px; font-size:1.5rem; text-align:center; border-radius:10px; border:3px solid #78716c; margin-bottom:20px; outline:none; background:#292524; color:white;">
+            
+            <button onclick="runCrackSim()" style="padding:15px 40px; font-size:1.5rem; background:#ef4444; color:white; border:none; border-radius:10px; cursor:pointer; width:100%;"><i class="fa-solid fa-skull"></i> ابدأ محاولة الاختراق</button>
+            
+            <div id="cracksim-result" style="margin-top:30px; font-size:1.5rem; display:none; padding:20px; border-radius:15px;"></div>
+        </div>
+    `;
+}
+
+function runCrackSim() {
+    const val = document.getElementById('cracksim-input').value;
+    const resEl = document.getElementById('cracksim-result');
+    playSound('click');
+    resEl.style.display = 'block';
+    resEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> الهاكر يحلل الباسوورد...`;
+    resEl.style.background = '#44403c';
+    resEl.style.color = 'white';
+    
+    setTimeout(() => {
+        let timeToCrack = "";
+        let isSafe = false;
+        let method = "Brute Force";
+        
+        // Dictionary checks
+        const dictionary = ["password", "123456", "12345", "123456789", "qwerty", "11111", "football", "student"];
+        
+        if (val.length === 0) {
+            timeToCrack = "ثانية واحدة";
+        } else if (dictionary.includes(val.toLowerCase())) {
+            timeToCrack = "أقل من ثانية واحدة!";
+            method = "Dictionary Attack (كلمة شائعة)";
+        } else if (val.length < 6) {
+            timeToCrack = "دقيقتين";
+        } else if (val.length < 8 && /^[a-z]+$/.test(val)) {
+            timeToCrack = "ساعة واحدة";
+        } else if (val.length >= 8 && /[A-Z]/.test(val) && /[a-z]/.test(val) && /[0-9]/.test(val) && /[!@#$%^&*(),.?":{}|<>]/.test(val)) {
+            timeToCrack = "أكثر من 1000 سنة!";
+            isSafe = true;
+        } else {
+            timeToCrack = "بضعة أيام";
+        }
+        
+        if(isSafe) {
+            playSound('win');
+            resEl.style.background = '#064e3b'; // dark green
+            resEl.style.color = '#10b981';
+            resEl.innerHTML = `
+                <i class="fa-solid fa-shield-halved" style="font-size:3rem; margin-bottom:10px;"></i><br>
+                <strong>الهاكر استسلم! 🛡️</strong><br>
+                الوقت المطلوب للاختراق: ${timeToCrack}<br>
+                <span style="font-size:1rem; opacity:0.8; margin-top:10px; display:block;">كلمة مرور رائعة ومعقدة.</span>
+            `;
+            setTimeout(()=> { showFeedback('cracksim', 'فهمت اللعبة! الأرقام والرموز تحميك. ✅', true); setTimeout(goHome, 2500); }, 3000);
+        } else {
+            playSound('error');
+            resEl.style.background = '#7f1d1d'; // dark red
+            resEl.style.color = '#fca5a5';
+            resEl.innerHTML = `
+                <i class="fa-solid fa-skull-crossbones" style="font-size:3rem; margin-bottom:10px;"></i><br>
+                <strong>تم كسر الباسوورد! 🔓</strong><br>
+                طريقة الاختراق: ${method}<br>
+                الوقت الذي استغرقه: ${timeToCrack}<br>
+                <span style="font-size:1rem; opacity:0.8; margin-top:10px; display:block;">جرب كلمة مرور أطول وتحتوي على رموز وحروف مختلفة!</span>
+            `;
+        }
+    }, 1500);
+}
+
+// ============================
+// 🧩 MFA CLASSIFIER (Drag/Click Sort)
+// ============================
+const mfaItems = [
+    { name: "كلمة المرور (Password)", type: "know" },
+    { name: "بصمة الإصبع (Fingerprint)", type: "are" },
+    { name: "رسالة هاتفية (SMS Code)", type: "have" },
+    { name: "رقم الـ PIN (أربع أرقام تحفظها)", type: "know" },
+    { name: "تطبيق Authenticator (موبايل)", type: "have" },
+    { name: "بصمة الوجه (Face ID)", type: "are" },
+    { name: "سؤال الأمان (ما اسم مدرستك؟)", type: "know" },
+    { name: "المفتاح الذكي (USB Token)", type: "have" },
+    { name: "مسح قزحية العين (Eye Scan)", type: "are" }
+];
+let mfaSortIndex = 0;
+
+function initMFASort() {
+    mfaSortIndex = 0;
+    renderMFASort();
+}
+
+function renderMFASort() {
+    const container = document.getElementById('mfasort-container');
+    if(mfaSortIndex >= mfaItems.length) {
+        showFeedback('mfasort', 'ممتاز! لقد عرفت أنواع المصادقة جميعها! 🎓', true);
+        setTimeout(goHome, 3000);
+        return;
+    }
+    const item = mfaItems[mfaSortIndex];
+    container.innerHTML = `
+        <div style="max-width:800px; margin:0 auto; text-align:center; padding:20px;">
+            <h2 style="color:#0f172a; margin-bottom:30px;">إلى أي نوع ينتمي عامل الأمان هذا؟ 🤔</h2>
+            
+            <div style="background:white; padding:20px 40px; border-radius:15px; font-size:2rem; font-weight:bold; color:#0d9488; display:inline-block; border:4px dashed #0d9488; margin-bottom:40px; box-shadow:0 10px 20px rgba(0,0,0,0.1);">
+                ${item.name}
+            </div>
+            
+            <div style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap;">
+                <button onclick="checkMFASort('know')" style="flex:1; min-width:200px; padding:20px; font-size:1.3rem; background:#3b82f6; color:white; border:none; border-radius:15px; cursor:pointer;">
+                    <i class="fa-solid fa-brain" style="font-size:2rem; margin-bottom:10px; display:block;"></i>
+                    حاجة تعرفها (Know)
+                </button>
+                <button onclick="checkMFASort('have')" style="flex:1; min-width:200px; padding:20px; font-size:1.3rem; background:#eab308; color:white; border:none; border-radius:15px; cursor:pointer;">
+                    <i class="fa-solid fa-mobile-screen" style="font-size:2rem; margin-bottom:10px; display:block;"></i>
+                    حاجة تمتلكها (Have)
+                </button>
+                <button onclick="checkMFASort('are')" style="flex:1; min-width:200px; padding:20px; font-size:1.3rem; background:#ec4899; color:white; border:none; border-radius:15px; cursor:pointer;">
+                    <i class="fa-solid fa-fingerprint" style="font-size:2rem; margin-bottom:10px; display:block;"></i>
+                    حاجة تخصك (Are)
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function checkMFASort(selectedType) {
+    const item = mfaItems[mfaSortIndex];
+    if(selectedType === item.type) {
+        playSound('win');
+        showFeedback('mfasort', 'تصنيف صحيح! ✅', true);
+        mfaSortIndex++;
+        setTimeout(renderMFASort, 1500);
+    } else {
+        playSound('error');
+        showFeedback('mfasort', 'خطأ! فكر مجدداً. هل هي في دماغك أم في يدك أم في جسمك؟ ❌', false);
+    }
 }
