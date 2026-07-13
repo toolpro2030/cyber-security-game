@@ -61,6 +61,12 @@ function studentLogin() {
             studentRef.on('value', (s) => {
                 const sData = s.val() || {};
                 
+                // Update Name if changed
+                if(sData.name && currentUser.name !== sData.name) {
+                    currentUser.name = sData.name;
+                    document.getElementById('greeting-text').innerText = `مرحباً يا ${currentUser.name}!`;
+                }
+
                 // Update Score
                 const scoreDisplay = document.getElementById('student-score-display');
                 if(scoreDisplay) scoreDisplay.innerText = sData.totalScore || 0;
@@ -153,6 +159,43 @@ function activateTeam() {
         err.innerText = "باسوورد الفريق غير صحيح!";
         err.style.display = 'block';
     }
+}
+
+// ============================
+// 👤 PROFILE SETTINGS LOGIC
+// ============================
+function openProfileModal() {
+    playSound('click');
+    const modal = document.getElementById('profile-modal');
+    if (modal) {
+        document.getElementById('edit-profile-name').value = currentUser.name;
+        modal.style.display = 'flex';
+    }
+}
+
+function closeProfileModal() {
+    playSound('click');
+    const modal = document.getElementById('profile-modal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function saveProfileName() {
+    const newName = document.getElementById('edit-profile-name').value.trim();
+    if (!newName || newName.length < 2) {
+        alert("الرجاء إدخال اسم صحيح لا يقل عن حرفين.");
+        return;
+    }
+    
+    // Save to Firebase
+    db.ref('students/' + currentUser.id + '/name').set(newName).then(() => {
+        playSound('win');
+        closeProfileModal();
+        // The student listener will automatically pick up the new name and update the greeting
+    }).catch(err => {
+        alert("حدث خطأ أثناء حفظ الاسم: " + err.message);
+    });
 }
 
 // Universal function to update student stats per game
