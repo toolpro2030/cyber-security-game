@@ -57,11 +57,28 @@ function studentLogin() {
             currentUser.id = codeInput;
             currentUser.name = data.name;
             
-            // Listen to live score updates
-            studentRef.child('totalScore').on('value', (s) => {
-                const score = s.val() || 0;
+            // Listen to live student updates (score, team, etc.)
+            studentRef.on('value', (s) => {
+                const sData = s.val() || {};
+                
+                // Update Score
                 const scoreDisplay = document.getElementById('student-score-display');
-                if(scoreDisplay) scoreDisplay.innerText = score;
+                if(scoreDisplay) scoreDisplay.innerText = sData.totalScore || 0;
+                
+                // Update Current User info
+                currentUser.teamId = sData.teamId;
+                currentUser.teamName = sData.teamName;
+                currentUser.activatedTeamId = sData.activatedTeamId;
+                currentUser.totalScore = sData.totalScore || 0;
+                
+                // If blocked during session
+                if (sData.isBlocked) {
+                    alert("⚠️ تم إيقاف حسابك مؤقتاً من قبل الإدارة.");
+                    location.reload();
+                }
+                
+                // Render Team Status UI
+                renderTeamStatus();
             });
 
             document.getElementById('greeting-text').innerText = `مرحباً يا ${currentUser.name}!`;
@@ -76,6 +93,65 @@ function studentLogin() {
     } else {
         errorMsg.innerText = "قاعدة البيانات غير متصلة!";
         errorMsg.style.display = 'block';
+    }
+}
+
+// ============================
+// 🛡️ TEAM ACTIVATION LOGIC
+// ============================
+function renderTeamStatus() {
+    const container = document.getElementById('team-status-container');
+    if (!container) return;
+
+    if (!currentUser.teamId || currentUser.teamId === "") {
+        container.innerHTML = `<span style="background:rgba(255,255,255,0.1); padding:5px 15px; border-radius:20px; font-size:0.9rem;">أنت لست منضماً لأي فريق حالياً</span>`;
+        return;
+    }
+
+    // Dynamic Team Name Fallback
+    let displayName = currentUser.teamName;
+    if ((!displayName || displayName === "undefined") && typeof globalTeamsConfig !== "undefined" && globalTeamsConfig[currentUser.teamId]) {
+        displayName = globalTeamsConfig[currentUser.teamId].name;
+        currentUser.teamName = displayName; // Cache it
+    }
+    
+    if (!displayName || displayName === "undefined") displayName = "فريق غير معروف";
+
+    // Check if team is activated
+    if (currentUser.activatedTeamId === currentUser.teamId) {
+        container.innerHTML = `<span style="background:var(--success); color:white; padding:5px 15px; border-radius:20px; font-weight:bold; box-shadow:0 0 10px rgba(16,185,129,0.5);">فريق: ${displayName} <i class="fa-solid fa-check-circle"></i></span>`;
+    } else {
+        container.innerHTML = `
+            <div style="background:rgba(239, 68, 68, 0.2); padding:10px; border-radius:10px; border:1px solid #ef4444; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <span>أنت مسجل في <strong>${displayName}</strong>، أدخل باسوورد الفريق للتفعيل:</span>
+                <input type="password" id="team-activation-pin" placeholder="باسوورد الفريق" style="padding:5px 10px; border-radius:5px; border:none; outline:none; font-size:1rem; width:120px; text-align:center;">
+                <button onclick="activateTeam()" style="padding:5px 15px; background:#ef4444; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">تفعيل 🚀</button>
+            </div>
+            <p id="team-activation-error" style="color:#ef4444; font-size:0.9rem; margin-top:5px; display:none;"></p>
+        `;
+    }
+}
+
+function activateTeam() {
+    const pinInput = document.getElementById('team-activation-pin').value.trim();
+    if (!pinInput) return;
+    
+    // Fetch teamsConfig if not already available, it usually is in globalTeamsConfig
+    if(typeof globalTeamsConfig === "undefined" || !globalTeamsConfig[currentUser.teamId]) {
+        alert("جاري تحميل بيانات الفرق، يرجى المحاولة بعد قليل...");
+        return;
+    }
+    
+    const teamData = globalTeamsConfig[currentUser.teamId];
+    if (teamData && String(teamData.pin) === pinInput) {
+        playSound('win');
+        db.ref('students/' + currentUser.id + '/activatedTeamId').set(currentUser.teamId);
+        // The listener will automatically call renderTeamStatus() and update the UI
+    } else {
+        playSound('error');
+        const err = document.getElementById('team-activation-error');
+        err.innerText = "باسوورد الفريق غير صحيح!";
+        err.style.display = 'block';
     }
 }
 
@@ -202,9 +278,36 @@ function goHome() {
 function openCertificate() {
     playSound('win');
     document.getElementById('cert-name').innerText = currentUser.name;
-    document.getElementById('cert-team-name').innerText = `فريق: ${currentUser.teamName}`;
+    document.getElementById('custom-cert-name').value = currentUser.name;
+    document.getElementById('cert-team-name').innerText = currentUser.teamName;
+    document.getElementById('cert-score').innerText = `${currentUser.totalScore || 0} 🌟`;
+    
+    const today = new Date();
+    document.getElementById('cert-date').innerText = today.toLocaleDateString('en-GB');
+    
     document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
     document.getElementById('cert-screen').classList.add('active');
+}
+
+function updateCertName() {
+    const customName = document.getElementById('custom-cert-name').value.trim();
+    if(customName) {
+        document.getElementById('cert-name').innerText = customName;
+        playSound('click');
+    }
+}
+
+function downloadCertificate() {
+    playSound('click');
+    const certArea = document.getElementById('print-cert-area');
+    
+    // Using html2canvas to capture the certificate as an image
+    html2canvas(certArea, { scale: 2, backgroundColor: null }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `شهادة_بطل_السايبر_${document.getElementById('cert-name').innerText}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    });
 }
 
 // --- 60+ Dynamic Scenarios Engine ---
@@ -685,6 +788,8 @@ openApp = function(appId) {
     if (appId === 'karim') initKarim();
     if (appId === 'selfie') initSelfie();
     if (appId === 'day2') initDay2();
+    if (appId === 'day3') initDay3();
+    if (appId === 'leaderboard') initLeaderboard();
     if (appId === 'permissions') initPermissions();
     if (appId === 'mfa') initMFA();
     if (appId === 'email') initPhishingGame();
@@ -1891,20 +1996,28 @@ function runCrackSim() {
         // Dictionary checks
         const dictionary = ["password", "123456", "12345", "123456789", "qwerty", "11111", "football", "student"];
         
+        let missingTips = [];
+        if (val.length < 8) missingTips.push("كلمة المرور قصيرة جداً (أقل من 8 حروف).");
+        if (!/[A-Z]/.test(val)) missingTips.push("تنقصها حروف إنجليزية كبيرة (A-Z).");
+        if (!/[a-z]/.test(val)) missingTips.push("تنقصها حروف إنجليزية صغيرة (a-z).");
+        if (!/[0-9]/.test(val)) missingTips.push("تنقصها أرقام (0-9).");
+        if (!/[^a-zA-Z0-9\s]/.test(val)) missingTips.push("تنقصها رموز خاصة (مثل @, #, $, !).");
+
         if (val.length === 0) {
             timeToCrack = "ثانية واحدة";
         } else if (dictionary.includes(val.toLowerCase())) {
             timeToCrack = "أقل من ثانية واحدة!";
             method = "Dictionary Attack (كلمة شائعة)";
-        } else if (val.length < 6) {
-            timeToCrack = "دقيقتين";
-        } else if (val.length < 8 && /^[a-z]+$/.test(val)) {
-            timeToCrack = "ساعة واحدة";
-        } else if (val.length >= 8 && /[A-Z]/.test(val) && /[a-z]/.test(val) && /[0-9]/.test(val) && /[!@#$%^&*(),.?":{}|<>]/.test(val)) {
+            missingTips.push("هذه كلمة شائعة ومشهورة جداً، يسهل تخمينها!");
+        } else if (missingTips.length > 0) {
+            // It's weak because something is missing
+            if (val.length < 6) timeToCrack = "دقيقتين";
+            else if (val.length < 8) timeToCrack = "ساعة واحدة";
+            else timeToCrack = "بضعة أيام";
+        } else {
+            // Nothing is missing, it's strong!
             timeToCrack = "أكثر من 1000 سنة!";
             isSafe = true;
-        } else {
-            timeToCrack = "بضعة أيام";
         }
         
         if(isSafe) {
@@ -1915,19 +2028,27 @@ function runCrackSim() {
                 <i class="fa-solid fa-shield-halved" style="font-size:3rem; margin-bottom:10px;"></i><br>
                 <strong>الهاكر استسلم! 🛡️</strong><br>
                 الوقت المطلوب للاختراق: ${timeToCrack}<br>
-                <span style="font-size:1rem; opacity:0.8; margin-top:10px; display:block;">كلمة مرور رائعة ومعقدة.</span>
+                <span style="font-size:1rem; opacity:0.8; margin-top:10px; display:block;">كلمة مرور رائعة ومثالية. لقد استخدمت الحروف والأرقام والرموز!</span>
             `;
             setTimeout(()=> { showFeedback('cracksim', 'فهمت اللعبة! الأرقام والرموز تحميك. ✅', true); setTimeout(goHome, 2500); }, 3000);
         } else {
             playSound('error');
             resEl.style.background = '#7f1d1d'; // dark red
             resEl.style.color = '#fca5a5';
+            
+            let tipsHTML = missingTips.map(tip => `<li>❌ ${tip}</li>`).join("");
+            
             resEl.innerHTML = `
                 <i class="fa-solid fa-skull-crossbones" style="font-size:3rem; margin-bottom:10px;"></i><br>
                 <strong>تم كسر الباسوورد! 🔓</strong><br>
                 طريقة الاختراق: ${method}<br>
                 الوقت الذي استغرقه: ${timeToCrack}<br>
-                <span style="font-size:1rem; opacity:0.8; margin-top:10px; display:block;">جرب كلمة مرور أطول وتحتوي على رموز وحروف مختلفة!</span>
+                <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:10px; margin-top:15px; text-align:right; font-size:1rem; color:white;">
+                    <strong style="color:#fcd34d;">لماذا تم اختراقها بسهولة؟</strong>
+                    <ul style="list-style:none; padding:0; margin-top:10px; line-height:1.6;">
+                        ${tipsHTML}
+                    </ul>
+                </div>
             `;
         }
     }, 1500);
@@ -2000,3 +2121,282 @@ function checkMFASort(selectedType) {
         showFeedback('mfasort', 'خطأ! فكر مجدداً. هل هي في دماغك أم في يدك أم في جسمك؟ ❌', false);
     }
 }
+
+
+// ==========================================
+// 📱 DAY 2 STORY: ZAIN IN THE DIGITAL CAFE
+// ==========================================
+
+const day2Scenarios = [
+    {
+        type: "dialog",
+        character: "assets/char_zain.png",
+        text: "مرحباً! أنا زين. جئت إلى المقهى للعب لعبتي المفضلة. الروبوت الآلي يساعدني دائماً.",
+        options: [
+            { text: "هيا بنا نبدأ! 🚀", isCorrect: true, msg: "لنبطل هجمات القراصنة معاً!" }
+        ]
+    },
+    {
+        type: "dialog",
+        character: "assets/char_robot.png",
+        text: "تنبيه! 🚨 يوجد شبكتان واي-فاي هنا: (Free_Cafe_Wifi) بدون باسوورد، و (Cafe_Secure_5G) بباسوورد. بأيهما نتصل؟",
+        options: [
+            { text: "الشبكة المفتوحة أسرع (Free_Cafe) 🌐", isCorrect: false, msg: "خطأ خطير! الشبكات المفتوحة يسهل اختراقها وسرقة بياناتك.", penalty: true },
+            { text: "الشبكة الآمنة بكلمة مرور (Secure_5G) 🔒", isCorrect: true, msg: "أحسنت! الشبكة المحمية برقم سري تشفر بياناتك وتمنع القراصنة." }
+        ]
+    },
+    {
+        type: "dialog",
+        character: "assets/char_zain.png",
+        text: "ممتاز، اتصلنا بالشبكة الآمنة. لكن فجأة ظهرت لي رسالة: (تحديث نظام أمني عاجل متوفر الآن). ماذا أفعل؟",
+        options: [
+            { text: "أتجاهلها وألعب! 🎮", isCorrect: false, msg: "تجاهل التحديثات يترك ثغرات في جهازك يستغلها الهاكرز!", penalty: true },
+            { text: "أقوم بالتحديث فوراً 🔄", isCorrect: true, msg: "بطل! التحديثات تسد الثغرات وتحميك من الفيروسات الجديدة." }
+        ]
+    },
+    {
+        type: "dialog",
+        character: "assets/char_zain.png",
+        text: "رائع، جهازي محمي الآن. أرسل لي لاعب مجهول رسالة: (حمل هذا الملف Hack_Coins.exe لتحصل على عملات لا نهائية في اللعبة!). هل أحمله؟",
+        options: [
+            { text: "نعم، أريد عملات مجانية! 💰", isCorrect: false, msg: "احذر! هذا الملف قد يكون فيروساً (Malware) يسرق حسابك.", penalty: true },
+            { text: "لا، هذا فخ! وأقوم بالتبليغ عنه 🚫", isCorrect: true, msg: "عمل رائع! البرامج المجهولة هي أسهل طريقة لاختراق جهازك." }
+        ]
+    },
+    {
+        type: "dialog",
+        character: "assets/char_robot.png",
+        text: "أنت محقق سيبراني رائع! بفضلك، حافظ زين على جهازه آمناً في المقهى، وتجنب الفيروسات والشبكات المخترقة.",
+        options: [
+            { text: "شكراً لك! 🛡️", isCorrect: true, msg: "تم إكمال مهام اليوم الثاني بنجاح!" }
+        ]
+    }
+];
+
+let day2Index = 0;
+
+function initDay2() {
+    day2Index = 0;
+    renderDay2Scenario();
+}
+
+function renderDay2Scenario() {
+    const container = document.getElementById("day2-scenario-container");
+    if(!container) return;
+    
+    container.innerHTML = "";
+    hideFeedback();
+
+    if (day2Index >= day2Scenarios.length) {
+        container.innerHTML = `<h2 style="text-align:center; color:var(--success); font-size:2.2rem; margin-top:50px;">🎉 لقد أتممت مهام اليوم الثاني بنجاح!</h2>`;
+        playSound("win");
+        setTimeout(goHome, 4000);
+        return;
+    }
+
+    const sc = day2Scenarios[day2Index];
+    let optsHTML = "";
+    sc.options.forEach((opt, idx) => {
+        optsHTML += `<button class="opt-btn" style="background:var(--primary); color:white; padding:15px; margin:5px; border-radius:10px; border:none; font-size:1.1rem; font-weight:bold; cursor:pointer;" onclick="handleDay2Option(${idx})">${opt.text}</button>`;
+    });
+
+    container.innerHTML = `
+        <div style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+            <img src="${sc.character}" style="width:150px; height:150px; border-radius:50%; border:4px solid var(--primary); background:rgba(0,0,0,0.5); object-fit:contain; margin-bottom:15px;">
+            <div style="background:white; color:#333; padding:20px; border-radius:15px; font-size:1.3rem; font-weight:bold; margin-bottom:20px; position:relative; max-width:80%;">
+                ${sc.text}
+                <div style="position:absolute; top:-10px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-bottom:10px solid white;"></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; width:100%; max-width:400px;">
+                ${optsHTML}
+            </div>
+        </div>
+    `;
+}
+
+function handleDay2Option(optIdx) {
+    const sc = day2Scenarios[day2Index];
+    const opt = sc.options[optIdx];
+    
+    if (opt.isCorrect) {
+        playSound("win");
+        showFeedback("day2", opt.msg, true);
+        day2Index++;
+        setTimeout(renderDay2Scenario, 2500);
+    } else {
+        playSound("error");
+        showFeedback("day2", opt.msg, false);
+    }
+}
+
+
+
+// ==========================================
+// 🏆 LIVE LEADERBOARD
+// ==========================================
+function initLeaderboard() {
+    const container = document.getElementById("leaderboard-container");
+    if(!container) return;
+    
+    container.innerHTML = `<h2 style="color:white; text-align:center;">جاري تحميل الأبطال... <i class="fa-solid fa-spinner fa-spin"></i></h2>`;
+    
+    if (typeof db === "undefined") {
+        container.innerHTML = `<h2 style="color:#ef4444; text-align:center;">تعذر الاتصال بقاعدة البيانات.</h2>`;
+        return;
+    }
+    
+    // Using limitToLast(10) to only fetch the top 10 scores to save bandwidth and ensure performance!
+    db.ref("students").orderByChild("totalScore").limitToLast(10).on("value", (snapshot) => {
+        if(!snapshot.exists()) {
+            container.innerHTML = `<h2 style="color:white; text-align:center;">لا يوجد أبطال مسجلين حتى الآن!</h2>`;
+            return;
+        }
+        
+        let students = [];
+        snapshot.forEach((child) => {
+            students.push({ id: child.key, ...child.val() });
+        });
+        
+        // Firebase order is ascending, we need descending (highest first)
+        students.reverse();
+        
+        container.innerHTML = "";
+        students.forEach((student, index) => {
+            let rankMedal = "";
+            let bgColor = "rgba(255,255,255,0.05)";
+            let borderColor = "rgba(255,255,255,0.1)";
+            
+            if (index === 0) { rankMedal = "🥇"; bgColor = "rgba(234, 179, 8, 0.2)"; borderColor = "#eab308"; }
+            else if (index === 1) { rankMedal = "🥈"; bgColor = "rgba(148, 163, 184, 0.2)"; borderColor = "#94a3b8"; }
+            else if (index === 2) { rankMedal = "🥉"; bgColor = "rgba(180, 83, 9, 0.2)"; borderColor = "#b45309"; }
+            else { rankMedal = `#${index+1}`; }
+            
+            container.innerHTML += `
+                <div style="background:${bgColor}; border:2px solid ${borderColor}; border-radius:15px; padding:15px 20px; display:flex; align-items:center; justify-content:space-between;">
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <span style="font-size:2rem;">${rankMedal}</span>
+                        <div>
+                            <h3 style="color:white; margin:0; font-size:1.3rem;">${student.name}</h3>
+                            <small style="color:#94a3b8;">${student.teamName || "بدون فريق"}</small>
+                        </div>
+                    </div>
+                    <div style="font-size:2rem; font-weight:bold; color:var(--success);">
+                        ${student.totalScore || 0} 🌟
+                    </div>
+                </div>
+            `;
+        });
+    });
+}
+
+// ==========================================
+// ☠️ DAY 3 STORY: THE BOSS FIGHT
+// ==========================================
+const day3Scenarios = [
+    {
+        type: "dialog",
+        character: "assets/pirate_villain.png",
+        text: "هاهاها! أنا الهاكر الأسود! لقد تمكنت من الوصول إلى نظام هذا التابلت! لن تستطيع إيقافي من سرقة جميع درجاتك وملفاتك!",
+        options: [
+            { text: "لن أسمح لك! سأحمي نظامي! 🛡️", isCorrect: true, msg: "بطل! استعد للمواجهة." }
+        ]
+    },
+    {
+        type: "dialog",
+        character: "assets/pirate_villain.png",
+        text: "سأبدأ بتخمين كلمة المرور الخاصة بك. هل تعتقد أن (ahmed123) ستحميك مني؟ أنا أستخدم قاموس الاختراق!",
+        options: [
+            { text: "باسوردي هو: ahmed123", isCorrect: false, msg: "أنت تسهل المهمة عليه! الباسوورد الضعيف ينكسر في ثانية.", penalty: true },
+            { text: "باسووردي قوي يحتوي على أرقام وحروف ورموز @!#", isCorrect: true, msg: "ممتاز! الباسوورد المعقد هو أول خط دفاع." }
+        ]
+    },
+    {
+        type: "dialog",
+        character: "assets/pirate_villain.png",
+        text: "تباً! لقد كسر باسووردي. لا مشكلة، سأرسل لك الآن رسالة من إدارة المدرسة تطلب منك تسجيل الدخول لرؤية نتيجتك (عبر الرابط scnool-login.com).",
+        options: [
+            { text: "أضغط على الرابط وأسجل دخولي فوراً!", isCorrect: false, msg: "أنت وقعت في الفخ (Phishing)! الرابط مزيف ولاحظ حرف n بدلاً من h في مدرسة.", penalty: true },
+            { text: "أتجاهل الرابط وأدخل من موقع المدرسة الرسمي.", isCorrect: true, msg: "أنت محقق ذكي! لا نثق بالروابط المشبوهة." }
+        ]
+    },
+    {
+        type: "dialog",
+        character: "assets/pirate_villain.png",
+        text: "مستحيل! أنت ذكي جداً. سألجأ للخدعة الأخيرة! سأستغل أنك جالس في الكافيه وأخترق جهازك عبر (الواي فاي المفتوح) الذي تتصل به!",
+        options: [
+            { text: "أنا لا أستخدم الواي فاي المفتوح، وأشغل الـ VPN 🔒", isCorrect: true, msg: "ضربة قاضية! التشفير منع الهاكر من رؤية بياناتك." },
+            { text: "أستمر باللعب وأتجاهله.", isCorrect: false, msg: "الواي فاي المفتوح يسمح للهاكر باعتراض كل ما ترسله!", penalty: true }
+        ]
+    },
+    {
+        type: "dialog",
+        character: "assets/pirate_villain.png",
+        text: "لااااا! أنظمتي تنهار! لقد فشلت في اختراقك لأنك طبقت كل قواعد الأمن السيبراني. سأهرب الآن قبل أن تكشف هويتي!",
+        options: [
+            { text: "لقد انتصرت! 🎉🏆", isCorrect: true, msg: "تهانينا! لقد أتممت الدورة وصرت بطلاً في السايبر." }
+        ]
+    }
+];
+
+let day3Index = 0;
+
+function initDay3() {
+    day3Index = 0;
+    document.getElementById("day3-bg").style.animation = "none";
+    renderDay3Scenario();
+}
+
+function renderDay3Scenario() {
+    const container = document.getElementById("day3-scenario-container");
+    if(!container) return;
+    
+    container.innerHTML = "";
+    hideFeedback();
+
+    if (day3Index >= day3Scenarios.length) {
+        container.innerHTML = `<h2 style="text-align:center; color:var(--success); font-size:2.5rem; margin-top:50px;">🏆 لقد هزمت الهاكر وانتصرت!</h2>`;
+        playSound("win");
+        setTimeout(openCertificate, 3000);
+        return;
+    }
+
+    const sc = day3Scenarios[day3Index];
+    let optsHTML = "";
+    sc.options.forEach((opt, idx) => {
+        optsHTML += `<button class="opt-btn" style="background:#b91c1c; color:white; padding:15px; margin:5px; border-radius:10px; border:2px solid #ef4444; font-size:1.1rem; font-weight:bold; cursor:pointer;" onclick="handleDay3Option(${idx})">${opt.text}</button>`;
+    });
+
+    container.innerHTML = `
+        <div style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+            <img src="${sc.character}" style="width:200px; height:200px; filter:drop-shadow(0 0 20px red); margin-bottom:15px; animation:shake 3s infinite;">
+            <div style="background:#1c1917; color:#ef4444; padding:20px; border-radius:15px; font-size:1.4rem; font-weight:bold; margin-bottom:20px; border:1px solid #b91c1c; width:100%;">
+                ${sc.text}
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; width:100%; max-width:500px;">
+                ${optsHTML}
+            </div>
+        </div>
+    `;
+    
+    // Add visual effect
+    if(day3Index > 0 && day3Index < day3Scenarios.length - 1) {
+        document.getElementById("day3-bg").style.animation = "shake 0.5s infinite";
+        setTimeout(() => document.getElementById("day3-bg").style.animation = "none", 500);
+    }
+}
+
+function handleDay3Option(optIdx) {
+    const sc = day3Scenarios[day3Index];
+    const opt = sc.options[optIdx];
+    
+    if (opt.isCorrect) {
+        playSound("win");
+        showFeedback("day3", opt.msg, true);
+        day3Index++;
+        setTimeout(renderDay3Scenario, 2500);
+    } else {
+        playSound("error");
+        showFeedback("day3", opt.msg, false);
+    }
+}
+

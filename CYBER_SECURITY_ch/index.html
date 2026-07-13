@@ -87,7 +87,8 @@
                 <div class="home-header-area">
                     <div>
                         <h1 class="welcome-text" id="greeting-text">مرحباً!</h1>
-                        <p class="subtitle">اختر تطبيقاً للتدريب</p>
+                        <div id="team-status-container" style="margin-top:10px; min-height:40px;"></div>
+                        <p class="subtitle" style="margin-top:5px;">اختر تطبيقاً للتدريب</p>
                     </div>
                     <div class="score-display">
                         نقاطي: <span id="student-score-display">0</span> 🌟
@@ -101,6 +102,24 @@
                             <img src="assets/eman_character.png" alt="إيمان" class="hero-img">
                             <div class="shield-progress-mini">
                                 <i class="fa-solid fa-shield-halved"></i> مهام اليوم الأول
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="app-icon premium-app-btn" onclick="openApp('day2')" style="grid-column: span 1;">
+                        <div class="icon-bg premium-bg" style="background:linear-gradient(135deg, #0284c7, #0369a1);">
+                            <img src="assets/char_zain.png" alt="زين" class="hero-img">
+                            <div class="shield-progress-mini">
+                                <i class="fa-solid fa-laptop-code"></i> مهام اليوم الثاني
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="app-icon premium-app-btn" onclick="openApp('day3')" style="grid-column: span 1;">
+                        <div class="icon-bg premium-bg" style="background:linear-gradient(135deg, #7f1d1d, #991b1b);">
+                            <img src="assets/pirate_villain.png" alt="الهاكر" class="hero-img" style="filter: hue-rotate(15deg);">
+                            <div class="shield-progress-mini">
+                                <i class="fa-solid fa-skull-crossbones"></i> المواجهة الكبرى
                             </div>
                         </div>
                     </div>
@@ -129,6 +148,12 @@
                     <div class="app-icon" onclick="openApp('email')">
                         <div class="icon-bg" style="background:#ef4444;"><i class="fa-solid fa-user-secret"></i></div>
                         <span>محقق التصيد</span>
+                    </div>
+                    
+                    <!-- Special Apps -->
+                    <div class="app-icon" onclick="openApp('leaderboard')">
+                        <div class="icon-bg" style="background:linear-gradient(135deg, #eab308, #ca8a04); box-shadow: 0 0 15px rgba(234, 179, 8, 0.5);"><i class="fa-solid fa-trophy"></i></div>
+                        <span style="color:#fde047; font-weight:bold;">قائمة الأبطال</span>
                     </div>
 
                     <!-- Row 2: New Premium Games -->
@@ -483,6 +508,55 @@
                 <div id="cracksim-feedback" class="feedback-msg"></div>
             </div>
 
+            <!-- Certificate Screen -->
+            <div id="cert-screen" class="app-screen">
+                <div class="app-header" style="background:#1e293b; color:white; border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <div style="margin-right:auto;"></div>
+                    <span>🏆 الشهادة النهائية</span>
+                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                
+                <!-- Options for the Student -->
+                <div style="background:#0f172a; padding:15px; text-align:center; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <input type="text" id="custom-cert-name" placeholder="اكتب اسمك للشهادة (اختياري)..." style="padding:10px; font-size:1.1rem; border-radius:8px; border:1px solid #475569; background:#1e293b; color:white; width:250px;">
+                    <button onclick="updateCertName()" style="padding:10px 15px; background:#3b82f6; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">تحديث الاسم ✏️</button>
+                    <button onclick="downloadCertificate()" style="padding:10px 15px; background:#10b981; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;"><i class="fa-solid fa-download"></i> تحميل الشهادة</button>
+                </div>
+
+                <div class="cert-container" id="print-cert-area" style="background: white; padding: 20px; border-radius: 10px; margin: 20px auto; max-width: 800px; width: 90%;">
+                    <div class="cert-border" style="border: 15px solid #1e293b; padding: 40px; border-radius: 10px; position: relative; background: #fff; text-align: center; color: #1e293b; background-image: radial-gradient(circle, #ffffff 0%, #f1f5f9 100%); box-shadow: inset 0 0 50px rgba(0,0,0,0.1);">
+                        <div style="position:absolute; top:20px; left:20px; opacity:0.1; font-size:5rem;"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div style="position:absolute; bottom:20px; right:20px; opacity:0.1; font-size:5rem;"><i class="fa-solid fa-user-secret"></i></div>
+                        
+                        <h2 style="font-size:3rem; color:#b45309; margin-bottom:10px; font-family:'Tajawal', sans-serif;">شهادة بطل السايبر 🏆</h2>
+                        <p style="font-size:1.5rem; color:#64748b; margin-bottom:20px;">تشهد إدارة المنصة بأن البطل:</p>
+                        
+                        <h1 id="cert-name" class="cert-name" style="font-size:4rem; color:#1e293b; border-bottom:3px solid #b45309; display:inline-block; padding-bottom:10px; margin-bottom:30px;">بطل</h1>
+                        
+                        <p style="font-size:1.3rem; line-height:1.8; color:#475569; max-width:600px; margin:0 auto;">
+                            لقد أتم الدورة التدريبية لاكتشاف الثغرات وتأمين الأنظمة وتخطى جميع التحديات بجدارة واحترافية ليصبح بطلاً من أبطال السايبر!
+                        </p>
+                        
+                        <div style="display:flex; justify-content:space-around; margin-top:40px; border-top:2px dashed #cbd5e1; padding-top:20px;">
+                            <div>
+                                <small style="color:#94a3b8; font-size:1.1rem;">مجموع النقاط</small>
+                                <h3 id="cert-score" style="font-size:2rem; color:#10b981;">0 🌟</h3>
+                            </div>
+                            <div>
+                                <small style="color:#94a3b8; font-size:1.1rem;">الفريق</small>
+                                <h3 id="cert-team-name" style="font-size:1.8rem; color:#3b82f6;">---</h3>
+                            </div>
+                            <div>
+                                <small style="color:#94a3b8; font-size:1.1rem;">تاريخ الإصدار</small>
+                                <h3 id="cert-date" style="font-size:1.5rem; color:#64748b;">00/00/0000</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="cert-stamp" style="position:absolute; bottom:30px; left:30px; width:120px; height:120px; border:4px solid #b45309; border-radius:50%; display:flex; justify-content:center; align-items:center; color:#b45309; font-weight:bold; font-size:1.4rem; transform:rotate(-15deg); opacity:0.8;">معتمد ✔️</div>
+                    </div>
+                </div>
+            </div>
+
             <!-- NEW APP: MFA Classifier -->
             <div id="app-mfasort" class="app-screen mfasort-theme">
                 <div class="status-bar"><span>10:00 ص</span><span>100% 🔋 📶</span></div>
@@ -497,25 +571,6 @@
                 <div id="mfasort-feedback" class="feedback-msg"></div>
             </div>
 
-            <!-- Certificate Screen -->
-            <div id="cert-screen" class="app-screen">
-                <div class="app-header">
-                    <div style="margin-right:auto;"></div>
-                    <span>الشهادة</span>
-                    <button class="back-btn" onclick="goHome()">رجوع <i class="fa-solid fa-chevron-left"></i></button>
-                </div>
-                <div class="cert-container" id="print-cert-area">
-                    <div class="cert-border">
-                        <h2>شهادة بطل السايبر 🏆</h2>
-                        <p>تمنح هذه الشهادة للبطل:</p>
-                        <h1 id="cert-name" class="cert-name">أحمد</h1>
-                        <p>لاجتيازه بنجاح تدريبات الأمن السيبراني وإثبات قدرته على حماية نفسه على الإنترنت.</p>
-                        <h3 style="margin-top:20px; color:#1e293b;" id="cert-team-name">فريق: ---</h3>
-                        <div class="cert-stamp">معتمد ✔️</div>
-                    </div>
-                </div>
-                <button class="print-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة الشهادة</button>
-            </div>
 
             <!-- APP: Detective Footprint (Noir Style) -->
             <div id="app-detective" class="app-screen detective-theme">
@@ -604,6 +659,48 @@
                 <img src="assets/pirate_villain.png" id="villain-overlay" class="villain-overlay">
             </div>
 
+            <!-- APP: Day 2 Story (Zain in Cafe) -->
+            <div id="app-day2" class="app-screen day2-theme">
+                <div class="app-header" style="background:linear-gradient(135deg,#0284c7,#0369a1); border:none; color:white;">
+                    <div class="progress-tracker" id="day2-tracker"></div>
+                    <span>💻 مهام اليوم الثاني: المقهى الرقمي</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#bae6fd;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" style="background:url('assets/bg_cafe.png') center/cover; position:relative; overflow:hidden;">
+                    <div style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:0;"></div>
+                    <div id="day2-scenario-container" class="scenario-box" style="z-index:1; position:relative; background:rgba(15,23,42,0.95); padding:25px; border-radius:20px; border:2px solid #0284c7; margin-top:20px;">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- APP: Day 3 Boss Fight -->
+            <div id="app-day3" class="app-screen day3-theme">
+                <div class="app-header" style="background:linear-gradient(135deg,#7f1d1d,#991b1b); border:none; color:white;">
+                    <div class="progress-tracker" id="day3-tracker"></div>
+                    <span>☠️ اليوم الثالث: المواجهة الكبرى</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#fecaca;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" style="background:#0f172a; position:relative; overflow:hidden;" id="day3-bg">
+                    <div id="day3-scenario-container" class="scenario-box" style="z-index:1; position:relative; background:rgba(0,0,0,0.8); padding:25px; border-radius:20px; border:2px solid #ef4444; margin-top:20px; box-shadow:0 0 30px rgba(239, 68, 68, 0.4);">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- APP: Live Leaderboard -->
+            <div id="app-leaderboard" class="app-screen leaderboard-theme">
+                <div class="app-header" style="background:linear-gradient(135deg,#eab308,#a16207); border:none; color:white;">
+                    <span>🏆 قائمة الأبطال (Top 10)</span>
+                    <button class="back-btn" onclick="goHome()" style="color:#fef08a;">رجوع <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div class="app-content-area" style="background:#1e293b; padding:20px; overflow-y:auto;">
+                    <div id="leaderboard-container" style="display:flex; flex-direction:column; gap:10px;">
+                        <h2 style="color:white; text-align:center;">جاري تحميل الأبطال... <i class="fa-solid fa-spinner fa-spin"></i></h2>
+                    </div>
+                </div>
+            </div>
+
             <!-- APP: Selfie Problem (Interactive Photo) -->
             <div id="app-selfie" class="app-screen selfie-theme">
                 <div class="app-header" style="background:linear-gradient(135deg,#be185d,#7c3aed); border:none; color:white;">
@@ -637,6 +734,14 @@
         <div class="home-button" onclick="lockDevice()"></div>
     </div>
 
+    <!-- Audio Elements -->
+    <audio id="sfx-click" src="https://actions.google.com/sounds/v1/ui/message_notification.ogg"></audio>
+    <audio id="sfx-win" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+    <audio id="sfx-error" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+    <audio id="sfx-unlock" src="https://actions.google.com/sounds/v1/ui/unlock_screen.ogg"></audio>
+    <audio id="sfx-startup" src="https://actions.google.com/sounds/v1/science_fiction/scifi_power_up.ogg"></audio>
+    <!-- html2canvas for Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
     <!-- Firebase SDK (v8 Compat) -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>

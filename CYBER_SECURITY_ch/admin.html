@@ -92,6 +92,7 @@
     
     <div style="text-align:center; margin-bottom:30px;">
         <button onclick="openChangePasswordModal()" style="padding:10px 20px; background:#64748b; color:white; border:none; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-key"></i> تغيير الرقم السري للإدارة</button>
+        <button onclick="exportToCSV()" style="padding:10px 20px; background:#10b981; color:white; border:none; border-radius:8px; cursor:pointer; margin-right:10px; margin-right:10px; font-weight:bold;"><i class="fa-solid fa-file-excel"></i> تحميل تقرير الدرجات</button>
     </div>
 
     <!-- Change Password Modal -->
@@ -334,7 +335,12 @@
 
         function assignStudentToTeam(studentId, selectElem) {
             const newTeamId = selectElem.value;
-            db.ref('students/' + studentId + '/teamId').set(newTeamId);
+            const newTeamName = selectElem.options[selectElem.selectedIndex].text;
+            
+            db.ref('students/' + studentId).update({
+                teamId: newTeamId,
+                teamName: newTeamId ? newTeamName : null
+            });
             
             selectElem.style.backgroundColor = 'var(--success)';
             setTimeout(() => selectElem.style.backgroundColor = 'rgba(255,255,255,0.05)', 500);
@@ -399,11 +405,18 @@
                 }
 
                 // Build Team Dropdown
-                let teamDropdown = `<select onchange="assignStudentToTeam('${id}', this)" style="width:100%; padding:8px; border-radius:5px; border:1px solid #3b82f6; background:rgba(255,255,255,0.05); color:white; font-size:1rem; margin-bottom:10px;">
-                    <option value="">بدون فريق</option>`;
+                const hasTeam = !!student.teamId && student.teamId !== "";
+                const selectBg = hasTeam ? 'linear-gradient(135deg, #2563eb, #1d4ed8)' : 'rgba(255,255,255,0.05)';
+                const selectColor = 'white';
+                const selectWeight = hasTeam ? 'bold' : 'normal';
+                const selectBorder = hasTeam ? '2px solid #60a5fa' : '1px solid #3b82f6';
+                const selectShadow = hasTeam ? '0 4px 15px rgba(37, 99, 235, 0.5)' : 'none';
+
+                let teamDropdown = `<select onchange="assignStudentToTeam('${id}', this)" style="width:100%; padding:10px; border-radius:8px; border:${selectBorder}; background:${selectBg}; color:${selectColor}; font-size:1.1rem; font-weight:${selectWeight}; margin-bottom:10px; cursor:pointer; text-align:center; box-shadow:${selectShadow}; transition:all 0.3s;">
+                    <option value="" style="background:#1e293b; color:white; font-weight:normal;">بدون فريق</option>`;
                 for(const [tId, tData] of Object.entries(teamsConfig)) {
                     const selected = (student.teamId === tId) ? 'selected' : '';
-                    teamDropdown += `<option value="${tId}" ${selected}>${tData.name}</option>`;
+                    teamDropdown += `<option value="${tId}" ${selected} style="background:#1e293b; color:white; font-weight:bold;">${tData.name}</option>`;
                 }
                 teamDropdown += `</select>`;
 
@@ -541,6 +554,35 @@
             db.ref('star_events').set({ teamId, message: `⭐ أحسنت يا فريق ${teamName}!`, timestamp: Date.now() });
         }
         
+        // ============================
+        // 📊 EXPORT TO CSV
+        // ============================
+        function exportToCSV() {
+            if(!studentsConfig) return;
+            
+            // CSV Header with BOM for Arabic support
+            let csvContent = "\uFEFFالكود,الاسم,الفريق,النقاط,هل هو محظور؟,ملاحظات الإدارة\n";
+            
+            Object.entries(studentsConfig).forEach(([code, data]) => {
+                const name = data.name || "بدون اسم";
+                const team = data.teamName || "بدون فريق";
+                const score = data.totalScore || 0;
+                const blocked = data.isBlocked ? "نعم" : "لا";
+                const notes = (data.adminNotes || "").replace(/,/g, "،").replace(/\n/g, " ");
+                
+                csvContent += `${code},${name},${team},${score},${blocked},${notes}\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `تقرير_الطلاب_${new Date().toLocaleDateString('en-CA')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
         // Initial render will happen via Firebase callbacks
     </script>
 </body>
