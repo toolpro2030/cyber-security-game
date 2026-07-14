@@ -114,7 +114,12 @@ function studentLogin() {
             errorMsg.style.display = 'none';
 
         }).catch((err) => {
-            errorMsg.innerText = "خطأ في الاتصال بالخادم!";
+            // If autoLogin fails (e.g. network down), restore the login screen gracefully
+            const loadingScreen = document.getElementById('session-loading-screen');
+            if(loadingScreen) { loadingScreen.style.display = 'none'; loadingScreen.classList.remove('active'); }
+            document.getElementById('startup-screen').classList.add('active');
+            errorMsg.innerText = "تعذر الاتصال بالخادم، تحقق من الإنترنت وأعد المحاولة.";
+            errorMsg.style.color = '#ef4444';
             errorMsg.style.display = 'block';
         });
     } else {
