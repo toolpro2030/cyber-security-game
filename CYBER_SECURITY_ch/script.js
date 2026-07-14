@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initBlurCanvas();
     playSound('startup');
     loadTeamsToStartup();
+    autoLogin(); // Session Persistence
 });
 
 // --- Profile & Student Login & Scoring ---
@@ -57,6 +58,10 @@ function studentLogin() {
             currentUser.id = codeInput;
             currentUser.name = data.name;
             
+            // Save Session to prevent kicks
+            localStorage.setItem('cyber_student_code', codeInput);
+            localStorage.setItem('cyber_student_pass', passInput);
+            
             // Listen to live student updates (score, team, etc.)
             studentRef.on('value', (s) => {
                 const sData = s.val() || {};
@@ -99,6 +104,25 @@ function studentLogin() {
     } else {
         errorMsg.innerText = "قاعدة البيانات غير متصلة!";
         errorMsg.style.display = 'block';
+    }
+}
+
+// Auto-Login (Session Persistence)
+function autoLogin() {
+    const savedCode = localStorage.getItem('cyber_student_code');
+    const savedPass = localStorage.getItem('cyber_student_pass');
+    if (savedCode && savedPass) {
+        document.getElementById('student-code-input').value = savedCode;
+        document.getElementById('student-pass-input').value = savedPass;
+        
+        const errorMsg = document.getElementById('login-error-msg');
+        if(errorMsg) {
+            errorMsg.innerText = "جاري استعادة الجلسة... ⏳";
+            errorMsg.style.color = "#3b82f6";
+            errorMsg.style.display = 'block';
+        }
+        
+        studentLogin();
     }
 }
 
@@ -196,6 +220,15 @@ function saveProfileName() {
     }).catch(err => {
         alert("حدث خطأ أثناء حفظ الاسم: " + err.message);
     });
+}
+
+function studentLogout() {
+    playSound('click');
+    if(confirm("هل أنت متأكد من تسجيل الخروج؟")) {
+        localStorage.removeItem('cyber_student_code');
+        localStorage.removeItem('cyber_student_pass');
+        location.reload();
+    }
 }
 
 // Universal function to update student stats per game

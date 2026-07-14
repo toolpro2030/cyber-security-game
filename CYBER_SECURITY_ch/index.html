@@ -80,7 +80,8 @@
                     <span>10:00 ص</span>
                     <span style="display:flex; gap:15px; align-items:center;">
                         100% 🔋 📶
-                        <button onclick="openProfileModal()" style="background:none; border:none; cursor:pointer; color:rgba(0,0,0,0.3); font-size:1.1rem; padding:0;"><i class="fa-solid fa-cog"></i></button>
+                        <button onclick="studentLogout()" title="تسجيل الخروج" style="background:none; border:none; cursor:pointer; color:rgba(239, 68, 68, 0.8); font-size:1.1rem; padding:0;"><i class="fa-solid fa-sign-out-alt"></i></button>
+                        <button onclick="openProfileModal()" title="إعدادات الحساب" style="background:none; border:none; cursor:pointer; color:rgba(0,0,0,0.3); font-size:1.1rem; padding:0;"><i class="fa-solid fa-cog"></i></button>
                     </span>
                 </div>
                 
@@ -735,10 +736,11 @@
                     <h2 style="color:#1e293b; margin-bottom:15px;">إعدادات الحساب</h2>
                     <p style="color:#64748b; font-size:0.9rem; margin-bottom:15px;">يمكنك تغيير اسمك ليظهر في لوحة الشرف والشهادة.</p>
                     <input type="text" id="edit-profile-name" placeholder="اسمك الجديد..." style="width:100%; padding:10px; border-radius:8px; border:2px solid #e2e8f0; font-size:1.1rem; margin-bottom:20px; outline:none; text-align:center;">
-                    <div style="display:flex; gap:10px; justify-content:center;">
-                        <button onclick="closeProfileModal()" style="padding:10px 20px; border-radius:8px; border:none; background:#e2e8f0; color:#475569; font-weight:bold; cursor:pointer;">إلغاء</button>
-                        <button onclick="saveProfileName()" style="padding:10px 20px; border-radius:8px; border:none; background:#6366f1; color:white; font-weight:bold; cursor:pointer;">حفظ التغييرات</button>
+                    <div style="display:flex; gap:10px; justify-content:center; margin-bottom:15px;">
+                        <button onclick="closeProfileModal()" style="padding:10px 20px; border-radius:8px; border:none; background:#e2e8f0; color:#475569; font-weight:bold; cursor:pointer; flex:1;">إلغاء</button>
+                        <button onclick="saveProfileName()" style="padding:10px 20px; border-radius:8px; border:none; background:#6366f1; color:white; font-weight:bold; cursor:pointer; flex:2;">حفظ التغييرات</button>
                     </div>
+                    <button onclick="studentLogout()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ef4444; background:rgba(239, 68, 68, 0.1); color:#ef4444; font-weight:bold; cursor:pointer;"><i class="fa-solid fa-sign-out-alt"></i> تسجيل الخروج من الحساب</button>
                 </div>
             </div>
 
