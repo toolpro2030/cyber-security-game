@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // --- Profile & Student Login & Scoring ---
 let currentUser = { name: "بطل", id: null };
+let activeStudentListener = null; // Track listener to prevent leaks
 
 function studentLogin() {
     const codeInput = document.getElementById('student-code-input').value.trim().toUpperCase();
@@ -62,7 +63,14 @@ function studentLogin() {
             localStorage.setItem('cyber_student_code', codeInput);
             localStorage.setItem('cyber_student_pass', passInput);
             
+            // CRITICAL FIX: Detach any previous listener before creating a new one
+            if (activeStudentListener) {
+                activeStudentListener.off();
+                activeStudentListener = null;
+            }
+            
             // Listen to live student updates (score, team, etc.)
+            activeStudentListener = studentRef;
             studentRef.on('value', (s) => {
                 const sData = s.val() || {};
                 
@@ -84,6 +92,11 @@ function studentLogin() {
                 
                 // If blocked during session
                 if (sData.isBlocked) {
+                    // Clear session so autoLogin doesn't loop them back in
+                    localStorage.removeItem('cyber_student_code');
+                    localStorage.removeItem('cyber_student_pass');
+                    // Detach listener before reloading
+                    if(activeStudentListener) { activeStudentListener.off(); activeStudentListener = null; }
                     alert("⚠️ تم إيقاف حسابك مؤقتاً من قبل الإدارة.");
                     location.reload();
                 }
@@ -93,8 +106,11 @@ function studentLogin() {
             });
 
             document.getElementById('greeting-text').innerText = `مرحباً يا ${currentUser.name}!`;
+            // Hide all possible pre-login screens
             document.getElementById('startup-screen').classList.remove('active');
-            document.getElementById('home-screen').classList.add('active'); // Skip lock screen for now or add it later if needed
+            const loadingScreen = document.getElementById('session-loading-screen');
+            if(loadingScreen) { loadingScreen.style.display = 'none'; loadingScreen.classList.remove('active'); }
+            document.getElementById('home-screen').classList.add('active');
             errorMsg.style.display = 'none';
 
         }).catch((err) => {
@@ -112,16 +128,14 @@ function autoLogin() {
     const savedCode = localStorage.getItem('cyber_student_code');
     const savedPass = localStorage.getItem('cyber_student_pass');
     if (savedCode && savedPass) {
+        // Immediately hide login screen and show loading screen (no flash!)
+        document.getElementById('startup-screen').classList.remove('active');
+        const loadingScreen = document.getElementById('session-loading-screen');
+        loadingScreen.style.display = 'flex';
+        loadingScreen.classList.add('active');
+
         document.getElementById('student-code-input').value = savedCode;
         document.getElementById('student-pass-input').value = savedPass;
-        
-        const errorMsg = document.getElementById('login-error-msg');
-        if(errorMsg) {
-            errorMsg.innerText = "جاري استعادة الجلسة... ⏳";
-            errorMsg.style.color = "#3b82f6";
-            errorMsg.style.display = 'block';
-        }
-        
         studentLogin();
     }
 }
@@ -237,29 +251,25 @@ function updateStudentStats(gameId, isCorrect, points) {
     
     const studentRef = db.ref('students/' + currentUser.id);
     
-    studentRef.once('value').then((snapshot) => {
-        const data = snapshot.val();
-        if (!data) return;
+    // Use Firebase transaction for atomic updates (safe with 90+ students)
+    studentRef.transaction((data) => {
+        if (!data) return data;
         
-        let newTotal = (data.totalScore || 0) + points;
-        let stats = data.stats || {};
+        data.totalScore = (data.totalScore || 0) + points;
         
-        if(!stats[gameId]) {
-            stats[gameId] = { correct: 0, wrong: 0, score: 0 };
-        }
+        if (!data.stats) data.stats = {};
+        if (!data.stats[gameId]) data.stats[gameId] = { correct: 0, wrong: 0, score: 0 };
         
         if(isCorrect) {
-            stats[gameId].correct += 1;
+            data.stats[gameId].correct = (data.stats[gameId].correct || 0) + 1;
         } else {
-            stats[gameId].wrong += 1;
+            data.stats[gameId].wrong = (data.stats[gameId].wrong || 0) + 1;
         }
-        stats[gameId].score += points;
+        data.stats[gameId].score = (data.stats[gameId].score || 0) + points;
         
-        studentRef.update({
-            totalScore: newTotal,
-            stats: stats
-        });
+        return data;
     });
+
 }
 
 // Global hook for showFeedback to automatically track stats if a gameId is passed
